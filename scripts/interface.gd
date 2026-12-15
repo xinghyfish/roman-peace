@@ -1,16 +1,19 @@
 extends Node2D
 const R=preload("res://scripts/rome.gd")
-const INK=Color("162e32")
-const DEEP=Color("10262bee")
-const RED=Color("902f29")
-const GOLD=Color("f1c67b")
-const PALE=Color("ffe9b6")
-const CREAM=Color("fff4d7")
-const BRONZE=Color("a97747")
-const MAP=Rect2(1342,31,150,64)
-const SOUND=Rect2(1506,31,64,64)
-const CLOSE=Rect2(1485,36,75,62)
-const TITLE_SHORT={0:"斗兽场",3:"朱庇特神庙",4:"元老院",5:"提图斯门",7:"尤利亚大厅",8:"马塞卢斯剧场",10:"纪功柱",11:"图拉真浴场",15:"高架水渠",16:"皇宫",17:"维纳斯与罗马",19:"玛尔斯神庙",20:"乌尔皮亚大厅",21:"赫拉克勒斯神庙",22:"波图努斯神庙",23:"屋大维娅柱廊",24:"女祭司之家",26:"金字塔",29:"葡萄藤酒馆",36:"农神庙",37:"福斯蒂娜神庙",38:"档案馆",40:"方尖碑",41:"双子神庙"}
+const INK=Color("0b131b")
+const GOLD=Color("edc57a")
+const PALE=Color("ffe4a7")
+const CREAM=Color("fff9e9")
+const JADE=Color("82ece9")
+const DIM=Color("bcc7c9")
+const FAINT=Color("e8ca8a72")
+const MAP=Rect2(1336,23,123,64)
+const WATER=Rect2(1205,23,126,64)
+const SOUND=Rect2(1462,23,109,64)
+const CLOSE=Rect2(1450,25,127,66)
+const TANK=Rect2(20,253,330,54)
+const FULL=Rect2(0,0,1600,960)
+const TITLE_SHORT={0:"斗兽场",3:"朱庇特神庙",4:"元老院",5:"提图斯门",7:"尤利亚大厅",8:"马塞卢斯剧场",10:"纪功柱",11:"图拉真浴场",15:"高架水渠",16:"皇宫",17:"维纳斯与罗马",19:"玛尔斯神庙",20:"乌尔皮亚大厅",21:"赫拉克勒斯神庙",22:"波图努斯神庙",23:"屋大维娅柱廊",24:"女祭司之家",26:"金字塔",29:"葡萄藤酒馆",36:"农神庙",37:"福斯蒂娜神庙",38:"档案馆",40:"方尖碑",41:"双子神庙",75:"车马集市",76:"菜圃",78:"分水池",80:"大排水沟"}
 var game
 var map_focus=0
 var map_hover=-1
@@ -22,158 +25,197 @@ var pointer=Vector2.ZERO
 var labels={}
 func _ready():
 	title.font_names=PackedStringArray(["Songti SC","STSong","Noto Serif CJK SC","SimSun","PingFang SC"])
-	title.font_weight=750
+	title.font_weight=650
 	textfont.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei","WenQuanYi Micro Hei"])
-	textfont.font_weight=550
+	textfont.font_weight=500
 	roman.font_names=PackedStringArray(["Baskerville","Georgia","Times New Roman","DejaVu Serif"])
 	roman.font_weight=650
 func txt(s:String,x:float,y:float,size:int=24,color:Color=CREAM,f:Font=null,align=false):
 	if f==null: f=textfont
 	if align: x-=f.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x/2
 	draw_string(f,Vector2(roundf(x),roundf(y)),s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
-func polygon(r:Rect2,k:float):
-	var a=r.position
-	var b=r.end
-	return PackedVector2Array([a+Vector2(k,0),Vector2(b.x-k,a.y),Vector2(b.x,a.y+k),b-Vector2(0,k),b-Vector2(k,0),Vector2(a.x+k,b.y),Vector2(a.x,b.y-k),a+Vector2(0,k),a+Vector2(k,0)])
-func panel(r:Rect2,k=10.0,bg=DEEP,outline=GOLD):
-	var poly=polygon(r,k)
-	draw_colored_polygon(polygon(Rect2(r.position+Vector2(0,5),r.size).grow(2),k),Color("23101d55"))
-	draw_colored_polygon(poly,bg)
-	draw_polyline(poly,Color("422430"),5,true)
-	draw_polyline(poly,outline,2,true)
-	draw_polyline(polygon(r.grow(-5),maxf(k-3,1)),Color("ecc7846d"),1.0,true)
-func diamond(p:Vector2,r:float,col:Color):
-	draw_colored_polygon([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r],col)
-func line(a:Vector2,b:Vector2,c:Color,w=2.0):draw_line(a,b,c,w,true)
-func badge(at:Vector2):
-	draw_circle(at+Vector2(0,3),49,Color("241c28a1"),true,-1,true)
-	draw_circle(at,48,Color("36212b"),true,-1,true)
-	draw_circle(at,46,GOLD,true,-1,true)
-	draw_circle(at,43,RED,true,-1,true)
-	draw_arc(at,39,0,TAU,64,Color("d88048"),1.6,true)
-	var sun=at+Vector2(0,-4)
-	for i in 16:
-		var a=Vector2.from_angle(i*PI/8.0)
-		var q=a.orthogonal()*2.4
-		draw_colored_polygon([sun+a*14+q,sun+a*(26 if i%2==0 else 21),sun+a*14-q],PALE)
-	draw_circle(sun,12,GOLD,true,-1,true)
-	draw_circle(sun,9,Color("ffe498"),true,-1,true)
-	for s in [-1,1]:
-		for i in 8:
-			var a=Vector2.from_angle(PI/2+s*(0.14+i*0.20))
-			var b=a.orthogonal()*s
-			var o=at+a*30
-			draw_colored_polygon([o+b*5,o-a*4,o-b*7-a*2,o-b*3+a*2],GOLD)
-	diamond(at+Vector2(0,30),4,GOLD)
+func line(a:Vector2,b:Vector2,c:Color,w=1.5):draw_line(a,b,c,w,true)
+func diamond(p:Vector2,r:float,c:Color,fill=true,w=1.5):
+	var pts=PackedVector2Array([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r,p+Vector2.UP*r])
+	if fill:draw_colored_polygon(pts,c)
+	else:draw_polyline(pts,c,w,true)
+func shade(r:Rect2,top:Color,bottom:Color):
+	draw_polygon([r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)],[top,top,bottom,bottom])
+func shadow(s,x,y,sz,col=CREAM,f=null,center=false):
+	if f==null:f=textfont
+	if center:x-=f.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x*.5
+	draw_string_outline(f,Vector2(roundf(x),roundf(y)+1),s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,4,Color("10121695"))
+	txt(s,x,y,sz,col,f)
+func key(ch,x,y,hover=false):
+	var width=maxf(30,roman.get_string_size(ch,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+14)
+	var bg=GOLD if hover else Color("19212bba")
+	var rect=Rect2(x-width*.5,y-14,width,28)
+	draw_rect(rect,bg)
+	draw_rect(rect,PALE if hover else Color("fff4d9cc"),false,1.25)
+	txt(ch,x,y+6,18,INK if hover else CREAM,roman,true)
+func rule(p:Vector2,sz:float,c=GOLD):
+	var dir=Vector2.RIGHT*sz
+	for j in 18:
+		var u=float(j)/18
+		line(p+dir*u,p+dir*(j+1)/18,Color(c,c.a*(1.-u)),1.25)
+func solar(p,r):
+	for i in 24:
+		var v=Vector2.from_angle(i*PI/12)
+		var inner=p+v*r*.53
+		var side=v.orthogonal()*r*.065
+		draw_colored_polygon([inner+side,p+v*r*(.97 if i%3==0 else .72),inner-side],PALE)
+	draw_arc(p,r*.43,0,TAU,44,GOLD,1.7,true)
+	draw_circle(p,r*.31,PALE,true,-1,true)
+	for i in [1,-1]:
+		draw_arc(p,r*1.11,PI*.5+i*.12,PI*.5+i*1.98,38,FAINT,1.3,true)
+		for j in 8:
+			var v=Vector2.from_angle(PI*.5+i*(.24+j*.219))
+			var q=p+r*1.11*v
+			var a=v.orthogonal()*i*r*.17
+			draw_colored_polygon([q+a,q-a,q-a*.8+v*r*.134,q+v*r*.139],GOLD)
+	diamond(p+Vector2.DOWN*r*1.14,3.4,PALE)
 func heading():
+	shade(Rect2(0,0,1600,97),Color("080e15da"),Color("0b111927"))
+	shade(Rect2(0,97,1600,60),Color("0b111927"),Color("0b111900"))
 	var r=R.district(game.player.position)
 	if game.current>=0:
 		var d=R.SITES[game.current]
 		r=[d[5],d[6].to_upper()]
-	var w=maxf(302,136+title.get_string_size(r[0],HORIZONTAL_ALIGNMENT_LEFT,-1,32).x)
-	w=maxf(w,139+roman.get_string_size(r[1],HORIZONTAL_ALIGNMENT_LEFT,-1,15).x)
-	panel(Rect2(61,30,w-25,85),11)
-	badge(Vector2(78,72))
-	txt(r[0],143,73,32,CREAM,title)
-	txt(r[1],144,99,15,GOLD,roman)
-	panel(MAP,10,INK.lightened(.14) if MAP.has_point(pointer) else DEEP)
-	panel(SOUND,10,INK.lightened(.14) if SOUND.has_point(pointer) else DEEP)
-	if game.current==-1:
-		for i in 3:
-			var a=Vector2(1360+i*11,50+int(i%2)*5)
-			var b=Vector2(a.x+11,50+int((i+1)%2)*5)
-			draw_polyline([a,b,b+Vector2(0,23),a+Vector2(0,23),a],GOLD,2.5,true)
-		txt("城图",1405,72,23,CREAM)
-		txt("M",1467,71,18,GOLD,roman,true)
+	solar(Vector2(70,55),29)
+	shadow(r[0],120,56,33,CREAM,title)
+	shadow(r[1],121,81,15,PALE,roman)
+	if game.current<0:
+		compass()
+		key("R",1232,51,game.water_view or WATER.has_point(pointer))
+		shadow("水道",1260,59,22,JADE if game.water_view else CREAM)
+		key("M",1365,51,MAP.has_point(pointer))
+		shadow("城图",1393,59,22)
 	else:
-		txt("‹  回到街上",1417,72,23,CREAM,textfont,true)
-	var q=SOUND.get_center()
-	draw_circle(q+Vector2(-10,9),5.8,GOLD,true,-1,true)
-	draw_circle(q+Vector2(8,6),5.8,GOLD,true,-1,true)
-	draw_polyline([q+Vector2(-6,10),q+Vector2(-6,-10),q+Vector2(12,-14),q+Vector2(12,6)],GOLD,3.0,true)
-	if game.muted:
-		line(q+Vector2(-16,-16),q+Vector2(17,17),INK,7)
-		line(q+Vector2(-16,-16),q+Vector2(17,17),CREAM,3)
-func doorway(q:Vector2):
-	var t=game.clock
-	var p=q-Vector2(0,43+sin(t*3.5)*5)
-	for n in range(4,0,-1): draw_circle(p,30+n*5,Color("ffcb3b19"),true,-1,true)
-	diamond(p,35,Color("472335"))
-	diamond(p,32,Color("ffb934"))
-	diamond(p,28,Color("fff4a1"))
-	diamond(p,24,Color("03504a"))
-	draw_arc(p+Vector2(0,-3),8,PI,TAU,18,PALE,3.5,true)
-	draw_polyline([p+Vector2(-8,-3),p+Vector2(-8,10),p+Vector2(8,10),p+Vector2(8,-3)],PALE,3.5,true)
-	draw_circle(p+Vector2(3,3),1.8,PALE)
-	for k in [-1,1]:
-		var star=p+Vector2(k*39,sin(t*4+k)*12)
-		var sz=4+sin(t*5+k)*3
-		diamond(star,sz+1,Color("df8a20"))
-		diamond(star,sz,Color("fffdd0"))
-	var c=PackedVector2Array([p+Vector2(-10,35),p+Vector2(0,44),p+Vector2(10,35)])
-	draw_polyline(c,Color("69352d"),8,true)
-	draw_polyline(c,Color("ffe886"),4,true)
+		key("Esc",1335,51,MAP.has_point(pointer))
+		shadow("回街上",1376,59,22)
+	key("V",1482,51,SOUND.has_point(pointer))
+	shadow("静音" if game.muted else "声音",1510,59,21,GOLD if game.muted else CREAM)
+func compass():
+	var mid=Vector2(800,58)
+	for s in [1,-1]:
+		rule(mid,s*347.,Color("fff1c9b0"))
+		for j in range(1,22):
+			var p=mid+Vector2(j*15*s,0)
+			line(p,p-Vector2(0,10 if j%5==0 else 4),Color(1,.96,.84,(1.-j*.037)*.79),1.2)
+	for j in [-1,0,1]:
+		shadow(["W","N","E"][j+1],800+j*276,39,19,PALE if j==0 else CREAM,roman,true)
+	diamond(mid,6,GOLD)
+	diamond(mid,3,INK)
+	draw_colored_polygon([mid+Vector2(-6,13),mid+Vector2(6,13),mid+Vector2(0,20)],PALE)
+	var selected=game.nav_label!="" and not game.route.is_empty()
+	var dest=game.route[-1] if selected else Vector2.ZERO
+	if not selected:
+		var best=INF
+		for d in R.SITES:
+			if d[4]<0:continue
+			var p=Vector2(d[1],d[2])
+			var dist=p.distance_to(game.player.position)
+			if dist<best:
+				best=dist
+				dest=p
+	var diff=dest-game.player.position
+	var bearing=atan2(diff.x,-diff.y)
+	var at=mid+Vector2(clampf(bearing/PI*552,-319,319),0)
+	diamond(at,13,Color("171920"))
+	diamond(at,12,GOLD,false,2.)
+	diamond(at,6,JADE if selected else PALE)
+	if selected:
+		shadow("%s   ·   %d 步"%[game.nav_label,ceili(diff.length()/14.)],800,108,20,PALE,textfont,true)
+func doorway(p:Vector2):
+	var center=p-Vector2(0,22+3*sin(game.clock*2.9))
+	if not Rect2(-32,75,1664,935).has_point(center):return
+	var glowing=pointer.distance_to(center)<40
+	diamond(center,36,Color("341e159c"))
+	diamond(center,32,Color("f9cd6d"),false,3.2)
+	diamond(center,28,Color("121b23ed"))
+	diamond(center,24,PALE,false,1.45)
+	var arch=center+Vector2(0,-2)
+	draw_arc(arch,7,PI,TAU,18,CREAM,2.6,true)
+	for s in [-1,1]:line(arch+Vector2(7*s,0),arch+Vector2(7*s,11),CREAM,2.5)
+	line(arch+Vector2(-10,12),arch+Vector2(10,12),PALE,2.7)
+	draw_circle(arch+Vector2(2.6,5),1.7,GOLD)
+	var bottom=center+Vector2(0,41)
+	for k in [0,1]:
+		draw_polyline([bottom+Vector2(-9,-7),bottom,bottom+Vector2(9,-7)],INK if k==0 else GOLD,5 if k==0 else 2.5,true)
+	for s in [1,-1]:diamond(center+Vector2(34*s,0),3.7,CREAM if glowing else GOLD)
 func bubble(a):
-	var p=game.world_to_screen(a.position-Vector2(0,a.high+11))
-	if p.x<0 or p.x>1600 or p.y<0 or p.y>955:return
-	var active=game.target.get("actor")==a
-	if game.current<0 and a.position.distance_to(game.player.position)>252 and not active:return
-	p.y+=sin(game.clock*2+a.index)*2.0
-	var r=Rect2(p-Vector2(19,12),Vector2(38,24))
-	var col=GOLD if active else CREAM
-	draw_colored_polygon(polygon(r.grow(2),7),Color("57333c"))
-	diamond(p+Vector2(-5,10),8,Color("57333c"))
-	draw_colored_polygon(polygon(r,6),col)
-	diamond(p+Vector2(-5,9),6,col)
-	for i in [-1,0,1]: draw_circle(p+Vector2(i*8,0),2.3,INK,true,-1,true)
-func plaque(s:String,key:String):
-	var w=textfont.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,25).x+114
-	var x=800-w/2
-	if game.current>=0: x=1500-w if game.player.position.x<490 else 100
-	action_box=Rect2(x,846,w,68)
-	panel(action_box,12)
-	draw_colored_polygon(polygon(Rect2(x+20,861,39,39),6),GOLD)
-	txt(key,x+39,889,25,INK,roman,true)
-	txt(s,x+77,889,25,CREAM)
+	var q=game.world_to_screen(a.position-Vector2(0,a.high+12))
+	if not Rect2(4,114,1592,822).has_point(q):return
+	if q.distance_to(game.world_to_screen(game.player.position-Vector2(0,28)))<56:return
+	var focus=game.target.get("actor")==a or (game.world_to_screen(a.position-Vector2(0,26))).distance_to(pointer)<48
+	if focus:
+		var t=a.spec[1]
+		shadow(t,q.x,q.y+3,22,PALE,textfont,true)
+		diamond(q+Vector2(0,12),3,GOLD)
+	else:
+		draw_circle(q,13,Color("101722b5"),true,-1,true)
+		draw_arc(q,12,-PI*.32,PI*1.22,27,Color("fff4dbd6"),1.45,true)
+		draw_colored_polygon([q+Vector2(-5,8),q+Vector2(-4,16),q+Vector2(3,9)],Color("131b23c0"))
+		for k in [-1,0,1]:draw_circle(q+Vector2(k*5,0),1.6,CREAM,true,-1,true)
 func helper():
 	action_box=Rect2()
-	if not game.route.is_empty():
-		if game.nav_label!="":plaque("前往"+game.nav_label+"   ·   取消","Esc")
-	elif not game.target.is_empty():
-		plaque(game.target.label,"E")
-	elif game.help_time>0:
-		panel(Rect2(370,861,860,61),10)
-		var xx=399
-		for item in [["WASD","移动",194],["Shift","跑步",164],["E","互动",139],["M","城图",139],["鼠标","点地行走",184]]:
-			var w=82 if item[0]=="WASD" else (63 if item[0].length()>1 else 37)
-			draw_colored_polygon(polygon(Rect2(xx,875,w,32),4),Color("ffe1a9"))
-			txt(item[0],xx+w/2,898,20,INK,textfont if item[0]=="鼠标" else roman,true)
-			txt(item[1],xx+w+12,899,21)
-			xx+=item[2]
+	if not game.target.is_empty():
+		shade(Rect2(0,782,1600,178),Color("0b101600"),Color("0b1016ec"))
+		var s=game.target.label
+		var w=textfont.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,25).x
+		var start=800-w*.5
+		var y=877 if game.target.has("actor") else 893
+		action_box=Rect2(start-61,y-32,w+120,76)
+		key("E",start-24,y,action_box.has_point(pointer))
+		shadow(s,start+7,y+9,25,CREAM)
+		for u in [1,-1]:
+			var p=Vector2(800+u*(w*.5+66),y)
+			diamond(p,4.1,GOLD)
+			rule(p,92*u)
+		if game.target.has("actor"):
+			var a=game.target.actor
+			shadow(a.spec[2]+"　·　"+a.activity,800,922,20,PALE,textfont,true)
+	elif game.help_time>0 or game.notice_time>0:
+		shade(Rect2(0,804,1600,156),Color("0b101600"),Color("070e14de"))
+		if game.notice_time<=0:
+			for item in [["WASD","移动",386],["Shift","跑步",554],["E","互动",696],["M","城图",830],["R","水道",967],["H","帮助",1104]]:
+				key(item[0],item[2],904)
+				shadow(item[1],item[2]+(45 if item[2]<600 else 27),912,21)
+		else:shadow(game.notice,800,912,23,PALE,textfont,true)
+	if game.notice_time>0 and not game.target.is_empty():
+		shadow(game.notice,800,837,22,PALE,textfont,true)
+func paragraph(s,x,y,sz,w,spacing):
+	var row=""
+	for ch in s:
+		if textfont.get_string_size(row+ch,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x>w and ch not in "，。？！、”":
+			txt(row,x,y,sz)
+			y+=spacing
+			row=""
+		row+=ch
+	txt(row,x,y,sz)
 func draw_dialogue():
 	var d=game.dialogue
-	panel(Rect2(161,686,1278,227),17,Color("10282bfa"))
-	draw_circle(Vector2(293,798),88,Color("6b3f34"),true,-1,true)
-	draw_circle(Vector2(293,798),85,GOLD,true,-1,true)
-	draw_circle(Vector2(293,798),81,Color("f4d39a"),true,-1,true)
+	shade(Rect2(0,560,1600,223),Color("050c1500"),Color("080e16e8"))
+	shade(Rect2(0,783,1600,177),Color("080e16e8"),Color("090f18fc"))
+	var p=Vector2(247,814)
 	var tex=d.image
-	var k=155.0/maxf(tex.get_width(),tex.get_height())
-	var size=tex.get_size()*k
-	draw_texture_rect(tex,Rect2(Vector2(293,798)-size/2,size),false)
-	txt(d.title,412,747,33,PALE,title)
-	var x=438+title.get_string_size(d.title,HORIZONTAL_ALIGNMENT_LEFT,-1,33).x
-	txt(d.role,x,746,21,GOLD)
-	line(Vector2(411,765),Vector2(1398,765),Color("be90529d"),1)
-	var row=""
-	var y=807
-	for c in d.text:
-		if textfont.get_string_size(row+c,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x>966 and not c in "，。！？、”":
-			txt(row,411,y,26)
-			y+=41
-			row=""
-		row+=c
-	txt(row,411,y,26)
-	txt("E    收起   ▾",1280,890,19,GOLD)
+	var sz=tex.get_size()*(154./maxf(tex.get_width(),tex.get_height()))
+	draw_arc(p,89,.7,5.6,80,FAINT,1.4,true)
+	draw_arc(p,94,2.4,4.1,50,GOLD,2,true)
+	for u in [-1,1]:diamond(p+Vector2(u*89,0),5,GOLD)
+	draw_texture_rect(tex,Rect2(p-sz*.5,sz),false)
+	shadow(d.title,381,752,34,PALE,title)
+	var x=409+title.get_string_size(d.title,HORIZONTAL_ALIGNMENT_LEFT,-1,34).x
+	shadow(d.role,x,751,21,CREAM)
+	var bar=Vector2(383,774)
+	diamond(bar,4,GOLD)
+	rule(bar,1035,Color("f2d79cb5"))
+	paragraph(d.text,381,817,26,1040,41)
+	if d.get("status","")!="":
+		diamond(Vector2(386,901),4,JADE)
+		txt(d.status,402,908,20,JADE)
+	key("E",1337,901)
+	txt("收起",1367,909,20,PALE)
 func effects():
 	var t=game.clock
 	if game.current<0:
@@ -193,7 +235,7 @@ func effects():
 			var p=Vector2(fposmod(t*99+605.0,3100)-450+j*35,170+34*j+sin(t*0.8+j)*25)
 			var v=Vector2(11,5*sin(t*8+j))
 			draw_polyline([p-v,p,p+Vector2(v.x,-v.y)],Color("381d284e"),2.8,true)
-	if game.current<0:shimmer()
+
 	if not game.route.is_empty():
 		for i in range(0,game.route.size(),3):
 			var p=game.world_to_screen(game.route[i])
@@ -201,28 +243,6 @@ func effects():
 			draw_circle(p,2.6,Color("ffedac"))
 		var p=game.world_to_screen(game.route[-1])
 		draw_arc(p,19+sin(t*5)*3,0,TAU,30,GOLD,4,true)
-func _draw():
-	if game==null:return
-	pointer=get_viewport().get_mouse_position()
-	if game.show_map:
-		atlas()
-	else:
-		effects()
-		if game.dialogue.is_empty():
-			if game.current<0:
-				for d in R.SITES:
-					if d[4]>=0:
-						var p=game.world_to_screen(Vector2(d[1],d[2]))
-						if Rect2(-60,-60,1720,1120).has_point(p):doorway(p)
-			else:
-				var p=game.world_to_screen(game.EXIT)
-				draw_polyline([p+Vector2(-23,-4),p+Vector2(0,10),p+Vector2(23,-4)],INK,11,true)
-				draw_polyline([p+Vector2(-23,-4),p+Vector2(0,10),p+Vector2(23,-4)],GOLD,6,true)
-			for a in game.active_people():bubble(a)
-			helper()
-		else: draw_dialogue()
-		heading()
-	if game.fade>0:draw_rect(Rect2(0,0,1600,960),Color(0.04,0.08,0.1,game.fade))
 
 func project_map(p:Vector2):
 	return p*Vector2(.47,.307)+Vector2(54,114)
@@ -240,127 +260,216 @@ func site_at(p:Vector2):
 	for i in labels:
 		if labels[i].has_point(p):return i
 	return -1
-func atlas():
-	draw_rect(Rect2(0,0,1600,960),Color("122b2cf3"))
-	panel(Rect2(42,105,1516,752),14,Color("e8cc96"))
-	txt("罗马城图",62,77,40,CREAM,title)
-	txt("R O M A    ·    公元 145 年",265,74,21,GOLD,textfont)
-	diamond(Vector2(751,64),11,GOLD)
-	txt("可进入",772,73,22)
-	draw_circle(Vector2(897,64),8,Color("65d9be"))
-	txt("你在这里",916,73,22)
-	txt("已到访   %d  /  %d"%[game.seen.size(),R.SITES.size()],1108,74,23,GOLD)
-	txt("关闭  ×",1506,74,24,CREAM,textfont,true)
-	draw_cartography()
-	for i in range(800):
-		var q=Vector2(60+fposmod(163.32*i,1470),125+fposmod(557.74*i,704))
-		draw_circle(q,2+sin(i),Color("ac6d4518"))
-	for x in R.ROADS_X:
-		line(project_map(Vector2(x,50)),project_map(Vector2(x,2345)),Color("fff1c28c"),6)
-	for y in R.ROADS_Y:
-		line(project_map(Vector2(15,y)),project_map(Vector2(3170,y)),Color("fff1c28c"),6)
-	var river=PackedVector2Array()
-	for y in range(15,2350,8):river.append(project_map(Vector2(R.river(y),y)))
-	draw_polyline(river,Color("749b88"),53,true)
-	draw_polyline(river,Color("76b7ac"),48,true)
-	for y in R.BRIDGES:
-		var a=project_map(Vector2(R.river(y),y))
-		line(a-Vector2(41,0),a+Vector2(41,0),BRONZE,15)
-		line(a-Vector2(41,0),a+Vector2(41,0),PALE,10)
-	for i in 3:txt("台伯河"[i],project_map(Vector2(R.river(840+i*79),840+i*79)).x,382+i*24,20,INK,title,true)
-	var compass=Vector2(1486,190)
-	for i in 8:
-		var dir=Vector2.from_angle(i*PI/4)
-		draw_colored_polygon([compass-dir.orthogonal()*6,compass+dir*(35 if i%2==0 else 18),compass+dir.orthogonal()*6],RED if i==6 else BRONZE)
-	txt("N",1486,149,20,INK,roman,true)
-	draw_circle(compass,6,INK)
-	for i in R.SITES.size():
-		var d=R.SITES[i]
-		var p=pin(d)
-		var name_short=TITLE_SHORT.get(d[0],d[5])
-		var width=textfont.get_string_size(name_short,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+14
-		var img=game.site_sprites[d[0]].texture
-		var wh=img.get_size()
-		var sz=wh*minf(89.0/wh.x,49.0/wh.y)
-		var label=Rect2(p+Vector2(-width/2,3),Vector2(width,25))
-		labels[i]=Rect2(label.position-Vector2(0,53),Vector2(width,79))
-		var active=map_focus==i
-		if active:draw_circle(p+Vector2(0,-18),44,Color("ffedb2bf"),true,-1,true)
-		draw_texture_rect(img,Rect2(p-Vector2(sz.x/2,sz.y),sz),false)
-		draw_colored_polygon(polygon(label,4),RED if active else (INK if d[4]>=0 else Color("fae2b6ee")))
-		if d[4]>=0:
-			diamond(p+Vector2(0,-41),10,RED)
-			diamond(p+Vector2(0,-41),7,Color("ffdc69"))
-		txt(name_short,p.x,p.y+22,18,CREAM if active or d[4]>=0 else INK,textfont,true)
-		if game.seen.has(i):draw_circle(label.end-Vector2(1,1),4,Color("2da384"))
-	var me=project_map(game.player.position)
-	var close=R.SITES[closest_site()]
-	if game.player.position.distance_to(Vector2(close[1],close[2]))<77:
-		me=pin(close)+Vector2(-48,-10)
-	draw_circle(me,13,INK,true,-1,true)
-	draw_circle(me,10,Color("70ffe0"),true,-1,true)
-	draw_circle(me,5,INK,true,-1,true)
-	var s=R.SITES[map_focus]
-	txt(s[5],60,902,26,PALE,title)
-	txt(s[6],60,930,19,GOLD,roman)
-	var words=s[7]
-	var part=""
-	var h=898
-	for c in words:
-		if part.length()>=ceil(words.length()/2.0) and h==898 and not c in "。，、！？":
-			txt(part,419,h,20)
-			h+=28
-			part=""
-		part+=c
-	txt(part,419,h,20)
-	txt("点击地标  ·  自动步行",1396,912,22,PALE,textfont,true)
 
-# Small displacement of the pins in the dense Forum to protect labels.
 const PINS={
 	0:Vector2(1291,545),1:Vector2(513,366),2:Vector2(954,800),3:Vector2(613,474),
 	4:Vector2(796,448),5:Vector2(1110,542),6:Vector2(972,544),7:Vector2(719,641),
 	8:Vector2(508,640),9:Vector2(1024,254),10:Vector2(817,243),11:Vector2(1347,371),
-	12:Vector2(453,183),13:Vector2(466,276),14:Vector2(191,257),15:Vector2(1411,739),
+	12:Vector2(453,183),13:Vector2(466,276),14:Vector2(191,257),15:Vector2(1443,712),
 	16:Vector2(920,717),17:Vector2(1108,449),18:Vector2(418,454),19:Vector2(1034,344),
 	20:Vector2(816,337),21:Vector2(596,728),22:Vector2(452,728),23:Vector2(436,548),
-	24:Vector2(1076,631),25:Vector2(1195,719),26:Vector2(687,799),29:Vector2(1233,254),
+	24:Vector2(1076,631),25:Vector2(1168,719),26:Vector2(687,799),29:Vector2(1233,254),
 	36:Vector2(642,557),37:Vector2(946,450),38:Vector2(661,383),39:Vector2(791,537),
-	40:Vector2(630,235),41:Vector2(881,628)}
+	40:Vector2(630,235),41:Vector2(881,628),
+	78:Vector2(1315,714),80:Vector2(365,630),76:Vector2(1496,794),75:Vector2(1220,800)}
 func pin(d):
-	return PINS[d[0]]
-func draw_cartography():
-	# Inked silhouettes on the outskirts of the plan.
+	return PINS.get(d[0],project_map(Vector2(d[1],d[2])))
+func pipe_point(p,atlas_mode):
+	return project_map(p) if atlas_mode else game.world_to_screen(p)
+func water_lines(atlas_mode):
+	var net=game.water
+	if not atlas_mode:draw_rect(FULL,Color("06172560"))
+	for item in net.pipes:
+		var pts=item[0]
+		var branch=item[1]
+		var flow=net.rate[branch] if branch<3 else (net.incoming if branch==3 else net.outfall)
+		var c=Color("f8bb63") if branch==4 else JADE
+		var width=(1.7 if atlas_mode else 3.7)*clampf(sqrt(flow),.69,1.65)
+		var offset=0.
+		for i in range(1,pts.size()):
+			var a=pipe_point(pts[i-1],atlas_mode)
+			var b=pipe_point(pts[i],atlas_mode)
+			if branch==3 and not atlas_mode:
+				a.y-=game.cam.zoom.y*235.
+				b.y-=game.cam.zoom.y*235.
+			var d=a.distance_to(b)
+			if d<.1:continue
+			if not Rect2(a,b-a).abs().grow(12).intersects(FULL):
+				offset+=d
+				continue
+			line(a,b,Color("081823bb"),width+4)
+			line(a,b,Color(c,.76),width)
+			var direction=(b-a)/d
+			var side=direction.orthogonal()*(3 if atlas_mode else 5)
+			var period=48. if atlas_mode else 86.
+			var first=fposmod(game.clock*(39 if atlas_mode else 82)*flow-offset,period)
+			while first<d:
+				var dot=a+direction*first
+				draw_colored_polygon([dot+direction*side.length()*1.5,dot+side-direction*4,dot-side-direction*4],CREAM)
+				first+=period
+			offset+=d
+		if pts.size()>0 and branch!=3:
+			var p=pipe_point(pts[-1],atlas_mode)
+			draw_circle(p,4 if atlas_mode else 7,INK)
+			draw_circle(p,2.5 if atlas_mode else 4,c)
+	for port in net.drains:
+		var p=pipe_point(port[0],atlas_mode)
+		draw_circle(p,6 if atlas_mode else 10,INK)
+		draw_arc(p,5 if atlas_mode else 9,0,TAU,30,JADE,2,true)
+		draw_circle(p,2.5 if atlas_mode else 4,JADE)
+func water_card():
+	var net=game.water
+	var rect=Rect2(0,112,405,217)
+	draw_polygon([rect.position,Vector2(rect.end.x,112),rect.end,Vector2(0,329)],[Color("081523ee"),Color("08152300"),Color("08152300"),Color("081523ee")])
+	shadow(net.PROFILES[net.mode],43,151,25,PALE,title)
+	shadow("水渠配水",194,151,18,DIM)
+	for j in 3:
+		var y=179+j*29
+		var t=net.SPLITS[net.mode][j]
+		shadow(net.BRANCH[j],44,y+7,19)
+		line(Vector2(103,y),Vector2(237,y),Color("253043da"),5)
+		line(Vector2(103,y),Vector2(103+134*minf(1,net.delivered[j]),y),JADE,4)
+		diamond(Vector2(103+134*t,y),4,CREAM)
+		shadow("%d%%"%roundi(t*100),253,y+7,18,CREAM)
+	key("G",59,282,TANK.has_point(pointer))
+	shadow("前往分水池",85,289,19,PALE)
+	shadow("供水",46,335,18,JADE)
+	shadow("排水",124,335,18,GOLD)
+func rose(p):
+	for i in 32:
+		var v=Vector2.from_angle(i*TAU/32)
+		line(p+v*38,p+v*(47 if i%4==0 else 42),FAINT,1)
+		if i%4==0:
+			var q=v.orthogonal()*(5 if i%8==0 else 3)
+			var top=p+v*(36 if i%8==0 else 20)
+			draw_colored_polygon([p-q,p+q,top],PALE if i==24 else GOLD)
+			draw_colored_polygon([p,p+q,top],Color("685e48"))
+	draw_arc(p,32,0,TAU,60,FAINT,1.2,true)
+	draw_circle(p,4,INK)
+	diamond(p,2,PALE)
+	txt("N",p.x,p.y-55,18,PALE,roman,true)
+func atlas():
+	labels.clear()
+	draw_rect(FULL,Color("0b131bef"))
+	shade(Rect2(0,108,1600,742),Color("222e36"),Color("13232c"))
+	# Fine survey lines and projected building footprints keep the map aligned with the streets.
+	for x in range(28,1600,49):line(Vector2(x,109),Vector2(x,849),Color("e2c98e09"),1)
+	for y in range(134,850,49):line(Vector2(0,y),Vector2(1600,y),Color("e2c98e09"),1)
 	for o in game.objects:
-		var id=o[2]
-		if id not in [27,28,42,43,44,30,32,31]:continue
-		var p=project_map(o[0].position)
-		if not Rect2(89,161,1420,638).has_point(p):continue
-		if p.x<1430 and p.x>330 and p.y>215:continue
-		var avoid=false
-		for spot in PINS.values():
-			if p.distance_to(spot)<83:avoid=true
-		if avoid or p.distance_to(Vector2(1486,190))<80:continue
-		var tx=o[0].texture
-		var size=tx.get_size().normalized()*(52 if id in [27,28,42,43,44] else 31)
-		draw_texture_rect(tx,Rect2(p-size/2,size),false,Color(.72,.62,.41,.45))
-func shimmer():
-	var t=game.clock
-	for o in game.objects:
-		if o[2] not in [34,25,57,53]:continue
-		var pos=o[0].position
-		var sz=o[1].size
-		var p=game.world_to_screen(pos)
-		if not Rect2(-200,-40,2000,1340).has_point(p):continue
-		if o[2]==53:
-			o[0].offset.y=-o[0].texture.get_height()/2.0+sin(t*1.6)*6.0
+		var pt=project_map(o[0].position)
+		if not Rect2(30,153,1540,689).has_point(pt):continue
+		var w=o[1].size.x*.38
+		var h=minf(o[1].size.y*.18,38)
+		if o[2] in [30,31,32]:
+			draw_circle(pt,w*.25,Color("619a9029"))
+			draw_circle(pt,w*.15,Color("75aea433"))
+		elif w>18:
+			var shape=Rect2(pt-Vector2(w*.5,h),Vector2(w,h))
+			draw_rect(shape,Color("bfad8c13"))
+			draw_rect(shape,Color("eed5a521"),false,1)
+	for road in game.Roads.LANES:
+		var pts=game.Roads.points(road)
+		for n in range(1,pts.size()):
+			var a=project_map(pts[n-1])
+			var b=project_map(pts[n])
+			line(a,b,Color("cfb89034"),5)
+			line(a,b,Color("d2bf9c36"),1.3)
+	var river=PackedVector2Array()
+	for y in range(-20,2398,7):river.append(project_map(Vector2(R.river(y),y)))
+	draw_polyline(river,Color("709d97"),42,true)
+	draw_polyline(river,Color("1c5561"),40,true)
+	draw_polyline(river,Color("236672"),30,true)
+	for y in R.BRIDGES:
+		var a=project_map(Vector2(R.river(y),y))
+		line(a-Vector2(36,0),a+Vector2(36,0),Color("0d212c"),11)
+		line(a-Vector2(36,0),a+Vector2(36,0),Color("c9ac77"),6)
+	for i in 3:txt("台伯河"[i],project_map(Vector2(R.river(795+i*92),795+i*92)).x,365+i*28,19,Color("9ed5d3"),title,true)
+	rose(Vector2(1491,207))
+	if game.water_view:water_lines(true)
+	for y in [108,850]:
+		line(Vector2(0,y),Vector2(1600,y),Color("c8ab76b2"),1)
+		diamond(Vector2(800,y),5,GOLD)
+	solar(Vector2(71,54),25)
+	txt("罗马城图",121,66,36,CREAM,title)
+	txt("R O M A    ·    公元 145 年",303,64,19,GOLD)
+	if game.water_view:
+		txt("供水",602,63,20,JADE)
+		txt("排水",689,63,20,GOLD)
+		txt(game.water.PROFILES[game.water.mode],790,63,21,CREAM)
+	else:
+		diamond(Vector2(629,55),10,GOLD,false,2.3)
+		diamond(Vector2(629,55),4,PALE)
+		txt("可进入",655,63,21)
+		draw_circle(Vector2(791,55),7,JADE,true,-1,true)
+		txt("你的位置",815,63,21)
+	txt("已到访   %d  /  %d"%[game.seen.size(),R.SITES.size()],982,63,21,PALE)
+	key("R",1232,54,game.water_view or WATER.has_point(pointer))
+	txt("水道",1260,62,21,JADE if game.water_view else CREAM)
+	key("Esc",1470,54,CLOSE.has_point(pointer))
+	txt("关闭",1512,62,21)
+	for i in R.SITES.size():
+		var d=R.SITES[i]
+		var p=pin(d)
+		var active=map_focus==i
+		var water_site=d[0] in [15,11,25,75,76,78,80]
+		if game.water_view and not water_site and not active:
+			diamond(p,5,Color("f5e7bf87"))
+			labels[i]=Rect2(p-Vector2(12,12),Vector2(24,24))
 			continue
-		if o[2]==57:
-			draw_circle(p-Vector2(0,sz.y*1.4),20+sin(t*8)*3,Color("ffd14528"))
-			continue
-		for i in range(14):
-			var a=sin(t*2.7+i*7)
-			var q=p+Vector2(sin(i*4.5+t*.32)*sz.x*.68,-sz.y*(.37+.085*cos(i*3+t*3)))
-			if o[2]==25:q.y+=sz.y*.17
-			if a>.45:
-				line(q-Vector2(a*4,0),q+Vector2(a*4,0),Color(.82,1,1,a*.95),1.9)
-				line(q-Vector2(0,a*3),q+Vector2(0,a*3),Color(.82,1,1,a*.85),1.3)
+		var name_short=TITLE_SHORT.get(d[0],d[5])
+		var width=textfont.get_string_size(name_short,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+18
+		var tex=game.site_sprites[d[0]].texture
+		var wh=tex.get_size()
+		var sz=wh*minf(85./wh.x,44./wh.y)
+		var label=Rect2(p+Vector2(-width*.5,2),Vector2(width,26))
+		labels[i]=Rect2(p-Vector2(maxf(sz.x,width)*.5,50),Vector2(maxf(sz.x,width),78))
+		if active:
+			for r in 7:draw_circle(p-Vector2(0,20),53-r*4,Color("ffdb8a0b"),true,-1,true)
+			draw_arc(p-Vector2(0,15),47,PI*1.08,PI*1.92,40,GOLD,1.5,true)
+		draw_texture_rect(tex,Rect2(p-Vector2(sz.x/2,sz.y),sz),false,Color.WHITE if active or d[4]>=0 or game.water_view else Color("d4c9b4"))
+		draw_rect(label,GOLD if active else Color("101c25e0"))
+		if d[4]>=0:
+			diamond(p+Vector2(0,-43),10,INK)
+			diamond(p+Vector2(0,-43),9,GOLD,false,2)
+			diamond(p+Vector2(0,-43),4,PALE)
+		txt(name_short,p.x,p.y+22,18,INK if active else (PALE if d[4]>=0 else CREAM),textfont,true)
+		if game.seen.has(i):draw_circle(label.end,3.5,JADE)
+	var me=project_map(game.player.position)
+	for i in labels:
+		if labels[i].grow(6).has_point(me):
+			me=Vector2(labels[i].position.x-14,labels[i].position.y+38)
+			break
+	draw_circle(me,13,INK,true,-1,true)
+	draw_arc(me,11,0,TAU,40,JADE,2.6,true)
+	draw_circle(me,5.2,JADE,true,-1,true)
+	var d=R.SITES[map_focus]
+	txt(d[5],55,900,27,PALE,title)
+	txt(d[6],55,931,19,DIM,roman)
+	paragraph(d[7],408,895,20,831,30)
+	key("Enter",1342,901)
+	txt("步行前往",1396,909,22,PALE)
+func _draw():
+	if game==null:return
+	pointer=get_viewport().get_mouse_position()
+	if game.show_map:atlas()
+	else:
+		effects()
+		if game.dialogue.is_empty():
+			if game.current<0:
+				if game.water_view:water_lines(false)
+				for d in R.SITES:
+					if d[4]>=0:doorway(game.world_to_screen(Vector2(d[1],d[2])))
+				if game.water_view:
+					water_card()
+					var p=game.world_to_screen(game.water.TANK)-Vector2(0,42)
+					diamond(p,20,INK)
+					diamond(p,19,JADE,false,2)
+					diamond(p,7,CREAM)
+			else:
+				var p=game.world_to_screen(game.EXIT)
+				for pair in [[INK,10],[GOLD,5]]:draw_polyline([p+Vector2(-18,-5),p+Vector2(0,8),p+Vector2(18,-5)],pair[0],pair[1],true)
+			for a in game.active_people():bubble(a)
+			helper()
+		else:draw_dialogue()
+		heading()
+	if game.fade>0:draw_rect(FULL,Color(0.04,0.08,0.1,game.fade))

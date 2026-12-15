@@ -36,6 +36,11 @@ func run(world):
 	await snap("city")
 	key(KEY_M)
 	await snap("map")
+	if shots:
+		for site in R.SITES.size():check(g.hud.site_at(g.hud.pin(R.SITES[site]))==site,"map hit "+R.SITES[site][5])
+	key(KEY_R)
+	await snap("water_map")
+	key(KEY_R)
 	key(KEY_ESCAPE)
 	check(not g.show_map,"close map")
 	key(KEY_V)
@@ -87,8 +92,12 @@ func run(world):
 		if d[4]<0:
 			if g.target.get("site")==i:
 				g.interact()
-				check(g.dialogue.get("text")==d[7],"observation "+d[5])
-				g.interact()
+				if d[0]==78:
+					check(g.water.mode==1,"water control")
+					for n in 3:g.interact()
+				else:
+					check(g.dialogue.get("text")==d[7],"observation "+d[5])
+					g.interact()
 			continue
 		g.enter(i)
 		check(g.current==i and g.room_id()==d[4],"room "+d[5])
@@ -127,13 +136,18 @@ func run(world):
 	for y in R.BRIDGES:
 		check(g.open_cell(g.cell(Vector2(R.river(y),y))),"bridge "+str(y))
 	g.help_time=0
+	g.notice_time=0
 	g.player.face=0
 	g.player.advance(0,0,Vector2.ZERO)
-	for p in [Vector2(1696,1222),Vector2(1000,957),Vector2(614,575),Vector2(1920,614),Vector2(1910,1998),Vector2(2290,1399),Vector2(2760,945)]:
+	for p in [Vector2(1696,1222),Vector2(1000,957),Vector2(614,575),Vector2(1920,614),Vector2(1910,1998),Vector2(2290,1399),Vector2(2760,945),Vector2(2734,2170),Vector2(765,1716),Vector2(2380,1996),Vector2(2888,2181),Vector2(2672,2086),Vector2(2566,2011),Vector2(805,1700),Vector2(2778,2118)]:
 		g.player.position=g.nearest_free(p)
 		g.set_view()
 		g.nearby()
 		await snap("loc%d"%int(p.x))
+		if int(p.x)==2734:
+			key(KEY_R)
+			await snap("water")
+			key(KEY_R)
 	g.player.position=R.START
 	g.set_view()
 	g.nearby()

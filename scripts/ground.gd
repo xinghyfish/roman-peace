@@ -1,4 +1,5 @@
 extends Node2D
+const Roads=preload("res://scripts/streets.gd")
 const Data=preload("res://scripts/rome.gd")
 const TILE=[preload("res://art/tile0.png"),preload("res://art/tile1.png"),preload("res://art/tile2.png"),preload("res://art/tile3.png")]
 const BANK=Color("c3a27e")
@@ -8,7 +9,7 @@ const PLACES=[
 	[712,225,617,761],[1210,388,1040,520],[1423,936,910,786],[1084,1064,426,447],
 	[2072,1135,788,391],[2330,361,552,274],[2510,707,441,276],
 	[790,1370,408,405],[822,1770,420,257],[1496,1750,605,259],[1312,2104,1100,217],
-	[151,339,326,245],[2280,1822,303,165],[577,1038,418,222],[1910,971,416,162]]
+	[151,339,326,245],[2278,1800,390,202],[2310,2040,423,113],[577,1038,418,222],[1910,971,416,162]]
 var shadows=[]
 func cobble(r:Rect2,t:int,scale_factor:float,tint=Color.WHITE):
 	draw_texture_rect_region(TILE[t],r,Rect2(r.position*scale_factor,r.size*scale_factor),tint,false,false)
@@ -41,14 +42,7 @@ func _draw():
 	cobble(Rect2(-480,-390,4300,3290),1,1.5)
 	for i in [[135,606,300,415],[152,1470,290,780],[2620,1548,487,374],[2950,237,368,838],[1000,1983,507,311],[2263,270,898,670],[1321,148,724,218]]:
 		cobble(Rect2(i[0],i[1],i[2],i[3]),3,1.7)
-	for x in Data.ROADS_X:
-		band([Vector2(x,-300),Vector2(x,2700)],60 if x!=2290 else 89)
-	for y in Data.ROADS_Y:
-		band([Vector2(-400,y),Vector2(4000,y)],64 if y!=1398 else 79)
-	band([Vector2(348,900),Vector2(750,900),Vector2(1150,1250)],53)
-	band([Vector2(1970,1730),Vector2(2210,1500),Vector2(2210,1180)],71)
-	band([Vector2(2220,1398),Vector2(2550,1730),Vector2(2880,2015)],65)
-	band([Vector2(800,1390),Vector2(1150,1700),Vector2(1330,2020),Vector2(1810,2650)],62)
+	for road in Roads.LANES: band(Roads.points(road),road[0]-8)
 	for a in PLACES: plaza(Rect2(a[0],a[1],a[2],a[3]))
 	# Borders of the Via Sacra and the ceremonial approach.
 	for y in [1362,1430]:
