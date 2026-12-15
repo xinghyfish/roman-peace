@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ground.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/interface.gd" id="3"]
+
+[node name="Roma" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Streets" type="Node2D" parent="."]
+texture_repeat = 2
+script = ExtResource("2")
+
+[node name="City" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Interior" type="Node2D" parent="."]
+visible = false
+
+[node name="View" type="Camera2D" parent="."]
+zoom = Vector2(2, 2)
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Node2D" parent="Overlay"]
+script = ExtResource("3")

@@ -1,0 +1,40 @@
+extends SceneTree
+# Reproducible live walkthrough. No cuts or overrides of the player position.
+var g
+func _initialize():
+	call_deferred("demo")
+func wait_seconds(seconds):
+	await create_timer(seconds).timeout
+func demo():
+	change_scene_to_file("res://scenes/city.tscn")
+	await scene_changed
+	g=current_scene
+	await wait_seconds(1.9)
+	g.click(g.world_to_screen(g.citizens[0].position-Vector2(0,25)))
+	await wait_seconds(3.3)
+	if not g.dialogue.is_empty():g.interact()
+	await wait_seconds(.45)
+	g.click(g.world_to_screen(Vector2(2580,1322)))
+	await wait_seconds(2.2)
+	print("Entry ",g.current)
+	if g.current==0:
+		g.click(g.world_to_screen(Vector2(410,332)))
+		await wait_seconds(1.1)
+		g.interact()
+		await wait_seconds(2.6)
+		if not g.dialogue.is_empty():g.interact()
+		await wait_seconds(.3)
+		g.click(g.world_to_screen(g.EXIT))
+	await wait_seconds(1.05)
+	g.map_toggle()
+	await wait_seconds(.6)
+	g.hud.map_focus=11
+	await wait_seconds(1.5)
+	g.click(g.hud.pin(g.R.SITES[11]))
+	await wait_seconds(3.9)
+	print("Baths arrival ",g.player.position," ",g.target)
+	if g.target.get("site")==11:g.interact()
+	await wait_seconds(1.0)
+	if g.current==11:g.click(g.world_to_screen(Vector2(416,335)))
+	await wait_seconds(1.9)
+	g.finish()
