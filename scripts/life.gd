@@ -110,7 +110,14 @@ func setup(world):
 			g.city.add_child(b)
 			displays.append(b)
 	for a in actors:
-		a.plan=ROUNDS[a.index]
+		a.plan=ROUNDS[a.index].duplicate(true)
+		if a.index>=100:
+			var r=g.rooms[a.index-100]
+			for j in a.plan.size():
+				a.plan[j][0]=r.keeper_route[j][0]
+				a.plan[j][1]=r.keeper_route[j][1]
+			a.home=Vector2(a.plan[0][0],a.plan[0][1])
+			a.position=a.home
 		a.pace=a.spec[5]
 		a.pause_at=35.+posmod(a.index*29,68)
 		if a.index==26:a.heading=-1
@@ -134,7 +141,11 @@ func begin(a):
 			push_error("No route for "+a.spec[1]+" to "+str(dest))
 			return
 		a.path.remove_at(0)
-	a.path.append(dest)
+		a.path.append(dest)
+	else:
+		var room=g.rooms[a.index-100]
+		a.path=room.route_to(a.position,dest)
+		if a.path.is_empty():routes_failed+=1
 	if a.index==26:
 		a.path=PackedVector2Array([dest])
 		a.heading=1 if dest.x>a.position.x else -1
@@ -182,6 +193,7 @@ func do_trade(a):
 	return true
 
 func status(a):
+	if a.index>=200:return a.activity
 	if a.index==9:return a.activity+"　·　收获 %d 筐"%harvests
 	if a.index==26:return a.activity+"　·　送达 %d 筐"%deliveries
 	if a.index==27:return a.activity+"　·　已售 %d 筐"%sold

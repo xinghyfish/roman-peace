@@ -9,7 +9,19 @@ const Network=preload("res://scripts/water.gd")
 const WaterFX=preload("res://scripts/water_fx.gd")
 const Drainage=preload("res://scripts/drainage.gd")
 const CELL=8
-const EXIT=Vector2(400,454)
+const Room=preload("res://scripts/room.gd")
+const Dressing=preload("res://scripts/room_layout.gd")
+const Visitors=preload("res://scripts/visitors.gd")
+const Activities=preload("res://scripts/interactions.gd")
+const Ambience=preload("res://scripts/ambience.gd")
+const EXIT=Room.EXIT
+const INDOOR_ZOOM=2.15
+var rooms=[]
+var activities=Activities.new()
+var effects=Ambience.new()
+var chosen={}
+var show_details=false
+var room_intro=0.0
 @onready var streets=$Streets
 @onready var city=$City
 @onready var interior=$Interior
@@ -24,7 +36,7 @@ var owners=[]
 var citizens=[]
 var site_sprites={}
 var hosts=[]
-var room_art=Sprite2D.new()
+var room_art
 var current=-1
 var seen={}
 var clock=0.0
@@ -81,15 +93,24 @@ func _ready():
 		npc.home=nearest_free(npc.home)
 		npc.position=npc.home
 		citizens.append(npc)
-	interior.add_child(room_art)
-	room_art.position=Vector2(400,240)
+	var kit=[]
+	for i in 48:kit.append(load("res://art/rooms/%s%d.png"%[["tavern","civic","accents"][i/16],i%16]))
 	for i in People.HOSTS.size():
+		var r=Room.new()
+		interior.add_child(r)
+		r.init_room(i,kit)
+		r.hide()
+		rooms.append(r)
+		Dressing.configure(r)
 		var npc=Actor.new()
-		interior.add_child(npc)
+		r.add_child(npc)
 		npc.setup(People.HOSTS[i],i+100)
-		npc.hide()
 		hosts.append(npc)
+		Visitors.populate(self,r)
 	life.setup(self)
+	activities.setup(self)
+	add_child(effects)
+	effects.z_index=4
 	streets.queue_redraw()
 	music=sound("sol",-7,true)
 	air=sound("air",-6,true)
@@ -212,19 +233,29 @@ func nearest_free(p:Vector2) -> Vector2:
 				if open_cell(c+offset):return center(c+offset)
 	return R.START
 func set_view():
-	cam.zoom=Vector2.ONE*(2.0 if current>=0 else OUTDOOR_ZOOM)
-	cam.position=Vector2(400,240) if current>=0 else (player.position+Vector2(0,-88)).snapped(Vector2.ONE/OUTDOOR_ZOOM)
+	var amount=INDOOR_ZOOM if current>=0 else OUTDOOR_ZOOM
+	cam.zoom=Vector2.ONE*amount
+	var p=player.position+Vector2(0,-88)
+	if current>=0:
+		var edge=Vector2(800,480)/amount
+		p=p.clamp(edge,Room.DIM-edge)
+	cam.position=p.snapped(Vector2.ONE/amount)
 func world_to_screen(p:Vector2) -> Vector2:
 	return (p-cam.position)*cam.zoom+Vector2(800,480)
 func room_id():
 	return R.SITES[current][4] if current>=0 else -1
 func active_people() -> Array:
-	return [hosts[room_id()]] if current>=0 else citizens
+	return rooms[room_id()].people if current>=0 else citizens
+func tell(message):
+	notice=message
+	notice_time=3.35
 func stop_path():
+	chosen={}
 	route.clear()
 	nav_label=""
 	nav_action=false
 func navigate(p:Vector2,label_text="",act=false):
+	if player.seated:activities.rise()
 	stop_path()
 	if current<0:
 		var q=nearest_free(p)
@@ -235,7 +266,8 @@ func navigate(p:Vector2,label_text="",act=false):
 		if not route.is_empty(): route.append(q)
 		else:return
 	else:
-		route.append(room_clamp(p))
+		route=rooms[room_id()].route_to(player.position,p)
+		if route.is_empty():return
 	nav_label=label_text
 	nav_action=act
 	help_time=0
@@ -244,11 +276,6 @@ func visit(i:int):
 	show_map=false
 	navigate(Vector2(d[1],d[2]+26),d[5])
 	sound("map")
-func room_clamp(p:Vector2) -> Vector2:
-	var margins=[90,167,113,83,78,84,121,110]
-	var tops=[265,255,256,259,258,264,286,274]
-	var m=margins[room_id()]
-	return p.clamp(Vector2(m,tops[room_id()]),Vector2(800-m,461))
 func nearby():
 	target={}
 	var best=1000.0
@@ -258,6 +285,8 @@ func nearby():
 		if dist<66 and dist<best:
 			best=dist
 			target={"kind":"talk","actor":a,"label":"交谈 · "+a.spec[1]}
+	activities.near(pos,best)
+	if player.seated:return
 	if current>=0:
 		if pos.distance_to(EXIT)<51: target={"kind":"leave","label":"回到街上"}
 		return
@@ -280,6 +309,11 @@ func interact():
 		return
 	if target.is_empty():return
 	match target.kind:
+		"rise":activities.rise()
+		"prop":activities.activate(target.object)
+		"animal":
+			target.animal.touch(self)
+			nearby()
 		"door": change_room(target.site)
 		"leave": change_room(-1)
 		"talk":
@@ -312,22 +346,32 @@ func change_room(next:int):
 	tween.tween_property(self,"fade",0.0,0.20)
 	tween.tween_callback(func():transition=false)
 func enter(next:int):
+	stop_path()
+	if player.seated:activities.rise()
+	notice_time=0
+	help_time=0
+	effects.flashes.clear()
+	show_details=false
+	room_intro=5.
 	if next>=0:
 		seen[next]=true
 		current=next
-		room_art.texture=load("res://art/room%d.png"%room_id())
-		room_art.scale=Vector2(800,480)/room_art.texture.get_size()
+		var r=rooms[room_id()]
+		r.show()
+		room_art=r.backdrop
+		effects.room=r
 		if room_id()==3:
 			bath_fx=WaterFX.new()
 			bath_fx.bind(room_art,water,3)
-		player.reparent(interior,false)
-		player.position=Vector2(400,402)
+			bath_fx.position=Vector2.ZERO
+		player.reparent(r,false)
+		player.position=Room.ENTRY
 		player.face=2
-		hosts[room_id()].show()
 		air.volume_db=-24
 	else:
 		var d=R.SITES[current]
-		hosts[room_id()].hide()
+		rooms[room_id()].hide()
+		effects.room=null
 		if bath_fx!=null:
 			bath_fx.queue_free()
 			bath_fx=null
@@ -364,6 +408,12 @@ func _unhandled_input(event):
 		if not dialogue.is_empty():
 			if k in [KEY_E,KEY_SPACE,KEY_ENTER,KEY_ESCAPE]:interact()
 			return
+		if player.seated and k in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_SPACE]:
+			activities.rise()
+			return
+		if not show_map and (k==KEY_Q or (current>=0 and k in [KEY_M,KEY_TAB])):
+			show_details=not show_details
+			return
 		if k in [KEY_M,KEY_TAB]:map_toggle()
 		elif k==KEY_R and current<0:toggle_water()
 		elif k==KEY_G and current<0:visit(34)
@@ -380,6 +430,7 @@ func _unhandled_input(event):
 			elif water_view:toggle_water()
 		elif k in [KEY_H,KEY_SLASH]:
 			travel=0
+			room_intro=0.
 			help_time=0.0 if help_time>0.0 else 10.0
 	if event is InputEventMouseMotion and show_map:
 		hud.map_hover=hud.site_at(event.position)
@@ -388,6 +439,7 @@ func _unhandled_input(event):
 		if event.button_index==MOUSE_BUTTON_RIGHT:
 			if show_map:map_toggle()
 			elif not dialogue.is_empty():interact()
+			elif player.seated:activities.rise()
 			else:stop_path()
 		elif event.button_index==MOUSE_BUTTON_LEFT: click(event.position)
 func toggle_water():
@@ -404,15 +456,24 @@ func click(p:Vector2):
 		return
 	if current<0 and water_view and hud.TANK.has_point(p):visit(34);return
 	if hud.SOUND.has_point(p):toggle_mute();return
+	if current>=0 and hud.DETAIL.has_point(p):
+		show_details=not show_details
+		return
 	if hud.MAP.has_point(p):
 		if current>=0:change_room(-1)
 		else:map_toggle()
 		return
 	var w=(p-Vector2(800,480))/cam.zoom+cam.position
-	if current>=0 and w.distance_to(EXIT)<32:
-		change_room(-1)
-		return
+	if current>=0:
+		if hud.room_tab(p)>=0:
+			navigate(Vector2([193,720,1247][hud.room_tab(p)],641))
+			return
+		if w.distance_to(EXIT)<32 or p.distance_to(world_to_screen(EXIT).clamp(Vector2(60,120),Vector2(1540,942)))<27:
+			if player.position.distance_to(EXIT)<52:change_room(-1)
+			else:navigate(EXIT,"回到街上",true)
+			return
 	if hud.action_box.has_point(p) and not target.is_empty():interact();return
+	if player.seated:activities.rise()
 	for a in active_people():
 		if (a.position-Vector2(0,25)).distance_to(w)<35:
 			if player.position.distance_to(a.position)<66:
@@ -420,6 +481,10 @@ func click(p:Vector2):
 				interact()
 			else: navigate(a.position+Vector2(0,15),a.spec[1],true)
 			return
+	var item=activities.under(w)
+	if not item.is_empty():
+		activities.select(item)
+		return
 	if current>=0:
 		navigate(w)
 		return
@@ -442,6 +507,10 @@ func _process(dt):
 	notice_time=maxf(0,notice_time-dt)
 	water.tick(dt)
 	life.tick(dt)
+	activities.tick(dt)
+	effects.tick(clock)
+	room_intro=maxf(0.,room_intro-dt)
+	if current>=0:Visitors.tick(rooms[room_id()],self,dt)
 	mix_streets(dt)
 	if current<0:
 		gutters.queue_redraw()
@@ -453,12 +522,17 @@ func _process(dt):
 	var old=player.position
 	var dir=Vector2(float(down(KEY_D,KEY_RIGHT))-float(down(KEY_A,KEY_LEFT)),float(down(KEY_S,KEY_DOWN))-float(down(KEY_W,KEY_UP))).normalized()
 	if dir!=Vector2.ZERO:
+		if player.seated:
+			activities.rise()
+			old=player.position
 		stop_path()
 		var amount=dir*dt*(239 if Input.is_key_pressed(KEY_SHIFT) else 150)
 		if current<0:
 			for dv in [Vector2(amount.x,0),Vector2(0,amount.y)]:
 				if open_cell(cell(player.position+dv)):player.position+=dv
-		else: player.position=room_clamp(old+amount)
+		else:
+			for dv in [Vector2(amount.x,0),Vector2(0,amount.y)]:
+				if rooms[room_id()].is_free(player.position+dv):player.position+=dv
 	elif not route.is_empty():
 		var stride=dt*(228 if current<0 else 162)
 		while stride>0 and not route.is_empty():
@@ -484,11 +558,17 @@ func _process(dt):
 			if hide_me and o[2] in [5,15]:
 				hide_me=spr.is_pixel_opaque(spr.to_local(player.position-Vector2(0,32)))
 			spr.modulate.a=move_toward(spr.modulate.a,0.29 if hide_me else 1.0,dt*6.0)
+	else:rooms[room_id()].update_view(clock,player,dt)
 	nearby()
 	if route.is_empty() and not nav_label.is_empty():
 		var perform=nav_action
 		var label=nav_label
+		var selected=chosen
 		stop_path()
+		if not selected.is_empty():
+			target=selected
+			interact()
+			return
 		# Honour the chosen speaker even if someone else passes the destination.
 		for a in active_people():
 			if a.spec[1]==label and player.position.distance_to(a.position)<66:

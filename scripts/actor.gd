@@ -1,4 +1,5 @@
 extends Node2D
+const LOAVES=preload("res://art/rooms/tavern10.png")
 const BASKET=preload("res://art/life/item5.png")
 const CART=preload("res://art/life/item4.png")
 const HORSE=[preload("res://art/life/item0.png"),preload("res://art/life/item1.png"),preload("res://art/life/item2.png"),preload("res://art/life/item3.png")]
@@ -18,6 +19,9 @@ var face=0
 var frames:Array=[]
 var clock=0.0
 var pose=0
+var seated=false
+var seat_type=0
+var seat_frames=[]
 var plan=[]
 var task=0
 var work_left=0.0
@@ -83,7 +87,7 @@ func wagon():
 func work_props(bob):
 	var beat=sin(clock*5.2+index)
 	var item=prop if working and prop!="" else cargo
-	var h=Vector2(10,-17+bob+(2.2*beat if working else 0.0))
+	var h=Vector2(9,-17+bob)
 	draw_set_transform(Vector2.ZERO,0,Vector2(-1 if face==3 else 1,1))
 	match item:
 		"basket","pick","sell","fruit","serve","sort":
@@ -96,55 +100,39 @@ func work_props(bob):
 					var p=h+Vector2(7+u*22,-3-6*sin(u*PI)+u*u*17)
 					draw_circle(p,1.6,Color("1e8ca9"))
 					draw_circle(p-Vector2(0,.65),1,Color("c4fffb"))
-		"write","scroll","study","survey","read":
-			draw_set_transform(Vector2(h.x*heading,h.y),-.17+.09*beat)
-			draw_rect(Rect2(-9,-5,17,11),Color("845337"))
-			draw_rect(Rect2(-8,-5,16,9),Color("fff1bf"))
-			for j in 3:draw_line(Vector2(-5,-3+j*2.5),Vector2(4,-3+j*2.5),Color("ad7952"),.7)
-			if working:draw_line(Vector2(beat*5,1),Vector2(6+beat*5,-11),Color("653538"),1.4,true)
-		"flowers","weave","prune":
-			for j in 6:
-				var p=h+Vector2(sin(j*5)*7,-5-j%3*2)
-				draw_line(h+Vector2(-4,7),p,Color("396032"),1.4)
-				draw_circle(p,2.9,Color("e44d48") if j%2 else Color("fff2a0"))
-		"box","deliver","pack","load","unload":
-			draw_rect(Rect2(h-Vector2(10,6),Vector2(20,15)),Color("733922"))
-			draw_rect(Rect2(h-Vector2(9,5),Vector2(18,13)),Color("cb7940"))
-			for j in [-6,6]:draw_line(h+Vector2(j,-5),h+Vector2(j,8),Color("ffd085"),2)
-		"bread","bake","knead","feed":
-			draw_circle(h,8,Color("8b3f20"))
-			draw_circle(h+Vector2(0,-1),7,Color("f9b951"))
-			for j in 4:draw_line(h-Vector2.from_angle(j*PI/4)*6,h+Vector2.from_angle(j*PI/4)*6,Color("be662e"),1)
-			if working and item=="bake":
-				for j in 3:
-					var u=fposmod(clock*.58+j*.33,1.)
-					draw_circle(h+Vector2(3*sin(u*9),-9-u*17),2+2*u,Color(1,.98,.90,.72*(1-u)))
-		"pot","shape","seal":
-			draw_texture_rect(JAR,Rect2(h-Vector2(9,8),Vector2(20,20)),false)
-		"wash","cloth","dye":
-			draw_rect(Rect2(h-Vector2(12,3),Vector2(24,11)),Color("7b2340"))
-			draw_rect(Rect2(h-Vector2(12,3),Vector2(24,7)),Color("cc4057"))
-			draw_line(h+Vector2(-10,1),h+Vector2(10,1),Color("ffcf79"),1)
+		"bread","bake":
+			draw_texture_rect(LOAVES,Rect2(h-Vector2(11,7),Vector2(21,16)),false)
 		"stone","repair","dig":
 			var end=h+Vector2(8,5-9*beat)
 			draw_line(h-Vector2(5,1),end,Color("84452a"),2.6,true)
 			draw_line(end-Vector2(3,3),end+Vector2(3,3),Color("575560"),4,true)
 			if beat<-.27:
 				for j in 4:draw_circle(end+Vector2(j*4,cos(beat*6+j)*4),1.3,Color("ffe8bc"))
-		"speak","guide","cheer","watch","teach","greet","call","lead":
-			var hand=h+Vector2(6,-10+5*beat)
-			draw_line(h,hand,Color("7f3d2c"),4.8,true)
-			draw_line(h,hand,Color("eca15c"),2.9,true)
-			draw_circle(hand,2.8,Color("ffbf84"))
 	draw_set_transform(Vector2.ZERO)
+
+func sit(which:int):
+	seated=true
+	seat_type=which
+	face=0
+	seat_frames.clear()
+	for i in 4:seat_frames.append(load("res://art/rooms/seated%d.png"%(which*4+i)))
+	queue_redraw()
 
 func _draw():
 	var bob=.65*sin(clock*2.6+index*5) if motion<=.02 else -abs(sin(step_phase*PI*.5))*2.1
-	if working and prop in ["pick","dig","knead","shape","repair","prune"]:bob+=2.6+2.4*sin(clock*5.2+index)
+	if working and prop in ["pick","dig","knead","shape","repair"]:bob+=1.5+1.4*sin(clock*3.6+index)
 	draw_set_transform(Vector2(1,-2),0,Vector2(.58*high,.15*high))
 	draw_circle(Vector2(.09,0),.58,Color("361d3b46"))
 	draw_circle(Vector2.ZERO,.395,Color("2e1b403f"))
 	draw_set_transform(Vector2.ZERO)
+	if seated:
+		var moment=fposmod(clock+index*.84,9.0)
+		var frame=2 if moment<.13 else (1 if moment>3.2 and moment<4.5 else (3 if moment>7 else 0))
+		var tex=seat_frames[frame]
+		var h=high*.90
+		var w=h*float(tex.get_width())/tex.get_height()
+		draw_texture_rect(tex,Rect2(-w/2,-h-1.5+bob*.4,w,h),false)
+		return
 	if hero:
 		portrait=frames[face*4+pose]
 		var w=high*portrait.get_width()/portrait.get_height()
@@ -160,4 +148,4 @@ func _draw():
 		draw_set_transform(Vector2.ZERO,0,Vector2(-1 if face==3 else 1,1))
 		draw_texture_rect_region(sheet,Rect2(Vector2(-66*k,-165*k+bob),SLOT*k),Rect2(Vector2(pose,row)*SLOT,SLOT))
 		draw_set_transform(Vector2.ZERO)
-		if index!=26 or working:work_props(bob)
+		if index<100 and index!=26 and spec[0] not in [5,6,15]:work_props(bob)

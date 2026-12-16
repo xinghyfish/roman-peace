@@ -18,14 +18,16 @@ func demo():
 	await wait_seconds(2.2)
 	print("Entry ",g.current)
 	if g.current==0:
-		g.click(g.world_to_screen(Vector2(410,332)))
-		await wait_seconds(1.1)
-		g.interact()
-		await wait_seconds(2.6)
+		var keeper=g.hosts[g.room_id()]
+		g.click(g.world_to_screen(keeper.position-Vector2(0,24)))
+		await wait_seconds(4.5)
 		if not g.dialogue.is_empty():g.interact()
 		await wait_seconds(.3)
-		g.click(g.world_to_screen(g.EXIT))
-	await wait_seconds(1.05)
+		g.click(g.world_to_screen(g.EXIT).clamp(Vector2(60,120),Vector2(1540,942)))
+		for i in 300:
+			if g.current<0 and not g.transition:break
+			await process_frame
+	await wait_seconds(.7)
 	g.map_toggle()
 	await wait_seconds(.6)
 	g.hud.map_focus=11
@@ -35,6 +37,6 @@ func demo():
 	print("Baths arrival ",g.player.position," ",g.target)
 	if g.target.get("site")==11:g.interact()
 	await wait_seconds(1.0)
-	if g.current==11:g.click(g.world_to_screen(Vector2(416,335)))
+	if g.current==11:g.click(g.world_to_screen(g.hosts[g.room_id()].position-Vector2(0,24)))
 	await wait_seconds(1.9)
 	g.finish()

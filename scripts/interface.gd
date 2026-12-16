@@ -7,6 +7,7 @@ const CREAM=Color("fff9e9")
 const JADE=Color("82ece9")
 const DIM=Color("bcc7c9")
 const FAINT=Color("e8ca8a72")
+const DETAIL=Rect2(1112,23,198,64)
 const MAP=Rect2(1336,23,123,64)
 const WATER=Rect2(1205,23,126,64)
 const SOUND=Rect2(1462,23,109,64)
@@ -91,10 +92,27 @@ func heading():
 		key("M",1365,51,MAP.has_point(pointer))
 		shadow("城图",1393,59,22)
 	else:
+		var space=game.rooms[game.room_id()]
+		var zone=0 if game.player.position.x<361 else (2 if game.player.position.x>1079 else 1)
+		for j in 3:
+			var x=800+(j-1)*155
+			var focus=zone==j or room_tab(pointer)==j
+			shadow(space.zones[j],x,58,23 if focus else 20,PALE if focus else DIM,title,true)
+			if zone==j:
+				rule(Vector2(x,72),57.)
+				rule(Vector2(x,72),-57.)
+				diamond(Vector2(x,72),4,GOLD)
+		key("Q",1150,51,DETAIL.has_point(pointer) or game.show_details)
+		shadow("互动点",1176,59,21,JADE if game.show_details else CREAM)
 		key("Esc",1335,51,MAP.has_point(pointer))
 		shadow("回街上",1376,59,22)
 	key("V",1482,51,SOUND.has_point(pointer))
 	shadow("静音" if game.muted else "声音",1510,59,21,GOLD if game.muted else CREAM)
+func room_tab(p):
+	if game.current<0 or p.y<21 or p.y>89:return -1
+	for j in 3:
+		if absf(800+(j-1)*155-p.x)<75:return j
+	return -1
 func compass():
 	var mid=Vector2(800,58)
 	for s in [1,-1]:
@@ -157,6 +175,28 @@ func bubble(a):
 		draw_arc(q,12,-PI*.32,PI*1.22,27,Color("fff4dbd6"),1.45,true)
 		draw_colored_polygon([q+Vector2(-5,8),q+Vector2(-4,16),q+Vector2(3,9)],Color("131b23c0"))
 		for k in [-1,0,1]:draw_circle(q+Vector2(k*5,0),1.6,CREAM,true,-1,true)
+func marks():
+	if game.player.seated:return
+	var world=(pointer-Vector2(800,480))/game.cam.zoom+game.cam.position
+	var hover=game.activities.under(world)
+	for o in game.activities.things():
+		var p=game.world_to_screen(o.p-Vector2(0,o.area.size.y+5))
+		if not Rect2(25,116,1550,700).has_point(p):continue
+		var over=hover.get("object")==o
+		var near=game.player.position.distance_to(o.p)<104
+		if not over and not near and not game.show_details and not o.has("done"):continue
+		diamond(p,8,Color("171526d8"))
+		diamond(p,6.5,GOLD if o.act=="sit" else JADE,false,1.5)
+		diamond(p,2.4,CREAM)
+		if over:shadow(game.activities.item_target(o).label,clampf(p.x,151,1449),p.y-16,20,PALE,textfont,true)
+		if o.act=="bake" and o.has("ready"):draw_arc(p,12,-PI*.5,-PI*.5+TAU*clampf(1.-(o.ready-game.clock)/o.duration,.01,1.),28,GOLD,2.2,true)
+	for a in game.activities.animals():
+		var q=game.world_to_screen(a.position-Vector2(0,a.size.y+13))
+		if not Rect2(15,109,1570,730).has_point(q):continue
+		if a.affection>0:continue
+		if game.show_details or hover.get("animal")==a or a==game.target.get("animal"):
+			shadow(a.nickname,q.x,q.y,21,PALE,textfont,true)
+		elif a.species>=2 or a.position.distance_to(game.player.position)<175:diamond(q,5,PALE)
 func helper():
 	action_box=Rect2()
 	if not game.target.is_empty():
@@ -172,16 +212,24 @@ func helper():
 			var p=Vector2(800+u*(w*.5+66),y)
 			diamond(p,4.1,GOLD)
 			rule(p,92*u)
+		if game.player.seated:
+			shadow("移动也可起身",800,939,17,PALE,textfont,true)
 		if game.target.has("actor"):
 			var a=game.target.actor
 			shadow(a.spec[2]+"　·　"+a.activity,800,922,20,PALE,textfont,true)
 	elif game.help_time>0 or game.notice_time>0:
 		shade(Rect2(0,804,1600,156),Color("0b101600"),Color("070e14de"))
 		if game.notice_time<=0:
-			for item in [["WASD","移动",386],["Shift","跑步",554],["E","互动",696],["M","城图",830],["R","水道",967],["H","帮助",1104]]:
+			var keys=[["WASD","移动",326],["Shift","跑步",494],["E","互动",636],["M","城图",770],["R","水道",907],["Q","互动点",1044],["H","帮助",1201]]
+			if game.current>=0:keys=[["WASD","移动",446],["Shift","跑步",614],["E","互动",770],["Q","互动点",902],["Esc","离开",1080]]
+			for item in keys:
 				key(item[0],item[2],904)
-				shadow(item[1],item[2]+(45 if item[2]<600 else 27),912,21)
+				shadow(item[1],item[2]+(45 if item[0].length()>1 else 27),912,21)
 		else:shadow(game.notice,800,912,23,PALE,textfont,true)
+	if game.current>=0 and game.room_intro>0 and game.help_time<=0 and game.target.is_empty() and game.notice_time<=0:
+		var text=["试着触摸石晷，看看影子落在哪里","去议员席旁坐一坐","东廊有一只喜欢跟人的小狗","在饮泉洗手，取一块干净浴巾","左侧是狮子，右侧是豹。靠近围栏观察","西边可以烤面包，东边可以试铜秤","走到案前，听听两份不同的证词","西边的烤炉能烤面包，餐厅东侧有猫的水碗"][game.room_id()]
+		shade(Rect2(0,810,1600,150),Color("0b101600"),Color("0b1016d9"))
+		shadow(text,800,913,22,PALE,textfont,true)
 	if game.notice_time>0 and not game.target.is_empty():
 		shadow(game.notice,800,837,22,PALE,textfont,true)
 func paragraph(s,x,y,sz,w,spacing):
@@ -466,8 +514,9 @@ func _draw():
 					diamond(p,19,JADE,false,2)
 					diamond(p,7,CREAM)
 			else:
-				var p=game.world_to_screen(game.EXIT)
+				var p=game.world_to_screen(game.EXIT).clamp(Vector2(60,120),Vector2(1540,942))
 				for pair in [[INK,10],[GOLD,5]]:draw_polyline([p+Vector2(-18,-5),p+Vector2(0,8),p+Vector2(18,-5)],pair[0],pair[1],true)
+			marks()
 			for a in game.active_people():bubble(a)
 			helper()
 		else:draw_dialogue()

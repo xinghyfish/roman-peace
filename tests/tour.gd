@@ -10,6 +10,8 @@ func check(ok:bool,msg):
 		failures+=1
 func snap(label:String):
 	if not shots:return
+	g.set_view()
+	g.cam.force_update_scroll()
 	g.hud.queue_redraw()
 	await g.get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -101,7 +103,7 @@ func run(world):
 			continue
 		g.enter(i)
 		check(g.current==i and g.room_id()==d[4],"room "+d[5])
-		check(g.active_people().size()==1,"host "+d[5])
+		check(g.active_people().size()>=4 and g.hosts[d[4]] in g.active_people(),"host and visitors "+d[5])
 		await snap("room%d"%d[4])
 		var a=g.active_people()[0]
 		g.player.position=a.position+Vector2(-30,26)
@@ -159,5 +161,7 @@ func run(world):
 		key(KEY_ESCAPE)
 		await g.get_tree().create_timer(.55).timeout
 		check(g.current==-1,"actual keyboard leave")
-	print("TOUR sites=",R.SITES.size()," rooms=",g.hosts.size()," actors=",g.citizens.size()+g.hosts.size()," errors=",failures)
+	var people=g.citizens.size()
+	for r in g.rooms:people+=r.people.size()
+	print("TOUR sites=",R.SITES.size()," rooms=",g.hosts.size()," actors=",people," errors=",failures)
 	g.finish(failures)
