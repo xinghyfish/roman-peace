@@ -14,7 +14,7 @@ const SOUND=Rect2(1462,23,109,64)
 const CLOSE=Rect2(1450,25,127,66)
 const TANK=Rect2(20,253,330,54)
 const FULL=Rect2(0,0,1600,960)
-const TITLE_SHORT={0:"斗兽场",3:"朱庇特神庙",4:"元老院",5:"提图斯门",7:"尤利亚大厅",8:"马塞卢斯剧场",10:"纪功柱",11:"图拉真浴场",15:"高架水渠",16:"皇宫",17:"维纳斯与罗马",19:"玛尔斯神庙",20:"乌尔皮亚大厅",21:"赫拉克勒斯神庙",22:"波图努斯神庙",23:"屋大维娅柱廊",24:"女祭司之家",26:"金字塔",29:"葡萄藤酒馆",36:"农神庙",37:"福斯蒂娜神庙",38:"档案馆",40:"方尖碑",41:"双子神庙",75:"车马集市",76:"菜圃",78:"分水池",80:"大排水沟"}
+const TITLE_SHORT={0:"斗兽场",3:"朱庇特神庙",4:"元老院",5:"提图斯门",7:"尤利亚大厅",8:"马塞卢斯剧场",10:"纪功柱",11:"图拉真浴场",15:"高架水渠",16:"皇宫",17:"维纳斯与罗马",19:"玛尔斯神庙",20:"乌尔皮亚大厅",21:"赫拉克勒斯神庙",22:"波图努斯神庙",23:"屋大维娅柱廊",24:"女祭司之家",26:"金字塔",29:"葡萄藤酒馆",36:"农神庙",37:"福斯蒂娜神庙",38:"档案馆",40:"方尖碑",41:"双子神庙",45:"我的家",75:"车马集市",76:"菜圃",78:"分水池",80:"大排水沟"}
 var game
 var map_focus=0
 var map_hover=-1
@@ -82,7 +82,11 @@ func heading():
 	if game.current>=0:
 		var d=R.SITES[game.current]
 		r=[d[5],d[6].to_upper()]
-	solar(Vector2(70,55),29)
+	if game.sky.daylight<.3:
+		game.panel.moon(Vector2(70,54),24,PALE)
+		diamond(Vector2(53,40),4,GOLD)
+		diamond(Vector2(67,32),2.4,CREAM)
+	else:solar(Vector2(70,55),29)
 	shadow(r[0],120,56,33,CREAM,title)
 	shadow(r[1],121,81,15,PALE,roman)
 	if game.current<0:
@@ -220,14 +224,14 @@ func helper():
 	elif game.help_time>0 or game.notice_time>0:
 		shade(Rect2(0,804,1600,156),Color("0b101600"),Color("070e14de"))
 		if game.notice_time<=0:
-			var keys=[["WASD","移动",326],["Shift","跑步",494],["E","互动",636],["M","城图",770],["R","水道",907],["Q","互动点",1044],["H","帮助",1201]]
+			var keys=[["WASD","移动",222],["Shift","跑步",388],["E","互动",530],["M","城图",650],["R","水道",768],["Q","互动点",883],["F","回家",1026],["T","时间天气",1147],["H","帮助",1322]]
 			if game.current>=0:keys=[["WASD","移动",446],["Shift","跑步",614],["E","互动",770],["Q","互动点",902],["Esc","离开",1080]]
 			for item in keys:
 				key(item[0],item[2],904)
 				shadow(item[1],item[2]+(45 if item[0].length()>1 else 27),912,21)
 		else:shadow(game.notice,800,912,23,PALE,textfont,true)
 	if game.current>=0 and game.room_intro>0 and game.help_time<=0 and game.target.is_empty() and game.notice_time<=0:
-		var text=["试着触摸石晷，看看影子落在哪里","去议员席旁坐一坐","东廊有一只喜欢跟人的小狗","在饮泉洗手，取一块干净浴巾","左侧是狮子，右侧是豹。靠近围栏观察","西边可以烤面包，东边可以试铜秤","走到案前，听听两份不同的证词","西边的烤炉能烤面包，餐厅东侧有猫的水碗"][game.room_id()]
+		var text=["试着触摸石晷，看看影子落在哪里","去议员席旁坐一坐","东廊有一只喜欢跟人的小狗","在饮泉洗手，取一块干净浴巾","左侧是狮子，右侧是豹。靠近围栏观察","西边可以烤面包，东边可以试铜秤","走到案前，听听两份不同的证词","西边的烤炉能烤面包，餐厅东侧有猫的水碗","欢迎回家。西厢可核对今日的税账，东厢可以睡到明早"][game.room_id()]
 		shade(Rect2(0,810,1600,150),Color("0b101600"),Color("0b1016d9"))
 		shadow(text,800,913,22,PALE,textfont,true)
 	if game.notice_time>0 and not game.target.is_empty():
@@ -265,6 +269,7 @@ func draw_dialogue():
 	key("E",1337,901)
 	txt("收起",1367,909,20,PALE)
 func effects():
+	game.atmosphere.precipitation(self)
 	var t=game.clock
 	if game.current<0:
 		if game.player.position.x<1210:
@@ -276,10 +281,10 @@ func effects():
 				for b in R.BRIDGES:
 					if abs(y-b)<50:on_bridge=true
 				if not on_bridge:line(p,p+Vector2(8+sin(j+t)*8,0),Color(0.9,1,1,0.45+sin(j+t*3)*0.35),2)
-		for j in 45:
+		for j in int(42*game.sky.daylight*(1.-game.sky.cloud)):
 			var p=Vector2(fposmod(1007.0*j+t*21+12*sin(t+j),1600.0),fposmod(j*677.55+t*13+sin(t+j*2)*19,960.0))
 			draw_circle(p,1.9+sin(j),Color(1,.99,.7,.32+sin(t*1.2+j)*.23))
-		for j in 3:
+		for j in (3 if game.sky.daylight>.68 and game.sky.rain<.2 else 0):
 			var p=Vector2(fposmod(t*99+605.0,3100)-450+j*35,170+34*j+sin(t*0.8+j)*25)
 			var v=Vector2(11,5*sin(t*8+j))
 			draw_polyline([p-v,p,p+Vector2(v.x,-v.y)],Color("381d284e"),2.8,true)
@@ -319,7 +324,7 @@ const PINS={
 	24:Vector2(1076,631),25:Vector2(1168,719),26:Vector2(687,799),29:Vector2(1233,254),
 	36:Vector2(642,557),37:Vector2(946,450),38:Vector2(661,383),39:Vector2(791,537),
 	40:Vector2(630,235),41:Vector2(881,628),
-	78:Vector2(1315,714),80:Vector2(365,630),76:Vector2(1496,794),75:Vector2(1220,800)}
+	45:Vector2(1306,632),78:Vector2(1315,714),80:Vector2(365,630),76:Vector2(1496,794),75:Vector2(1220,800)}
 func pin(d):
 	return PINS.get(d[0],project_map(Vector2(d[1],d[2])))
 func pipe_point(p,atlas_mode):
@@ -408,7 +413,7 @@ func atlas():
 		if not Rect2(30,153,1540,689).has_point(pt):continue
 		var w=o[1].size.x*.38
 		var h=minf(o[1].size.y*.18,38)
-		if o[2] in [30,31,32]:
+		if o[2] in [30,31,32,84,85,86,87,88,89,90,91]:
 			draw_circle(pt,w*.25,Color("619a9029"))
 			draw_circle(pt,w*.15,Color("75aea433"))
 		elif w>18:
@@ -439,7 +444,7 @@ func atlas():
 		diamond(Vector2(800,y),5,GOLD)
 	solar(Vector2(71,54),25)
 	txt("罗马城图",121,66,36,CREAM,title)
-	txt("R O M A    ·    公元 145 年",303,64,19,GOLD)
+	txt("R O M A    ·    公元 %d 年"%game.sky.year,303,64,19,GOLD)
 	if game.water_view:
 		txt("供水",602,63,20,JADE)
 		txt("排水",689,63,20,GOLD)
@@ -521,4 +526,6 @@ func _draw():
 			helper()
 		else:draw_dialogue()
 		heading()
+		game.panel.chip()
+		if game.panel.open:game.panel.draw()
 	if game.fade>0:draw_rect(FULL,Color(0.04,0.08,0.1,game.fade))

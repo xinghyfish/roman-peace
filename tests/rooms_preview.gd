@@ -27,6 +27,10 @@ func demo():
 	change_scene_to_file("res://scenes/city.tscn")
 	await scene_changed
 	g=current_scene
+	g.sky.set_weather(0)
+	g.sky.pace(0)
+	g.sky.settle()
+	g.daily.update()
 	await wait_for(1.45)
 	var dog=g.activities.street_animals[1]
 	await click_at(dog.position-Vector2(0,13))

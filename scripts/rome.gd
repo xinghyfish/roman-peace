@@ -1,5 +1,7 @@
 extends RefCounted
 # Street coordinates refer to the south edge of a facade. The tour compresses distances.
+const HOME=38
+const HOUSE=8
 const START = Vector2(2458,1402)
 const LIMIT = Rect2(120,180,3090,2150)
 const BRIDGES = [545,1270,1850]
@@ -42,7 +44,8 @@ const SITES = [
 [78,2566,1985,132,-1,"克劳狄分水池","Castellum aquae","水从拱上送进池中，沿三路分流。走到池前调节街泉、浴场和菜圃的水量。"],
 [80,758,1670,95,-1,"大排水沟河口","Cloaca Maxima","广场下的排水沟沿低地穿过牛市广场，将雨水和用过的水排进台伯河。"],
 [76,3002,2110,68,-1,"菜农的园圃","Hortus","马罗在沟边引水、收菜。莱昂驾着马车把装好的菜篮送到西边的市集。"],
-[75,2421,2118,120,-1,"车马集市","Macellum","赶车人从东边的园圃运来新鲜蔬菜。车上的货卸下后，摊主才有菜可卖。"]
+[75,2421,2118,120,-1,"车马集市","Macellum","赶车人从东边的园圃运来新鲜蔬菜。车上的货卸下后，摊主才有菜可卖。"],
+[45,2623,1684,222,8,"双燕宅","Domus Hirundinum","你在城里做税务官，住在斗兽场东南。西厢有账册和钱箱，中庭有集雨池，东厢可以留宿。"]
 ]
 static func river(y:float) -> float:
 	return 526.0+70.0*cos((y-320.0)/266.0)+maxf(0,y-1450.0)*0.31

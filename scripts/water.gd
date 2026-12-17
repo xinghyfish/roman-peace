@@ -15,6 +15,7 @@ const DRAIN=[Vector2(2713,864),Vector2(2460,968),Vector2(2254,968),Vector2(1840,
 const SUPPLY=[Vector2(3490,1985),TANK]
 var pipes=[]
 var mode=0
+var rain=0.
 var storage=8.0
 var delivered=Vector3(.46,.31,.23)
 var rate=Vector3.ONE
@@ -74,7 +75,7 @@ func tick(dt:float):
 	rate=delivered/SPLITS[0]
 	total_flow+=delivered*dt
 	# Street overflow and spent bath water drain away. Most irrigation soaks into soil.
-	var waste=delivered.dot(Vector3(.90,.85,.09))
+	var waste=delivered.dot(Vector3(.90,.85,.09))+.64*rain
 	outfall=lerpf(outfall,waste,1.0-exp(-dt*.28))
 	sprayed+=outfall*dt
 func summary():

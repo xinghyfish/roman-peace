@@ -15,6 +15,10 @@ var home:Vector2
 var spec:Array
 var index:int
 var visits=0
+var shift=""
+var usual=""
+var pause_walk=0.
+var stop_number=0
 var face=0
 var frames:Array=[]
 var clock=0.0
@@ -148,4 +152,10 @@ func _draw():
 		draw_set_transform(Vector2.ZERO,0,Vector2(-1 if face==3 else 1,1))
 		draw_texture_rect_region(sheet,Rect2(Vector2(-66*k,-165*k+bob),SLOT*k),Rect2(Vector2(pose,row)*SLOT,SLOT))
 		draw_set_transform(Vector2.ZERO)
+		if shift=="watch":
+			var hand=Vector2(-14 if face==3 else 14,-21+bob)
+			draw_arc(hand,4.,PI,TAU,8,Color("633621"),1.35)
+			draw_rect(Rect2(hand-Vector2(4,0),Vector2(8,8)),Color("774122"))
+			draw_rect(Rect2(hand-Vector2(2,-1),Vector2(4,5)),Color("ffcf56"))
+			draw_circle(hand+Vector2(0,3),1.65,Color("fff7c2"))
 		if index<100 and index!=26 and spec[0] not in [5,6,15]:work_props(bob)

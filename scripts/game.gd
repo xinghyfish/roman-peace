@@ -1,4 +1,13 @@
 extends Node2D
+const Calendar=preload("res://scripts/almanac.gd")
+var sky=Calendar.new()
+var panel=preload("res://scripts/sky_panel.gd").new()
+var atmosphere=preload("res://scripts/atmosphere.gd").new()
+var daily=preload("res://scripts/daily.gd").new()
+const Front=preload("res://scripts/frontage.gd")
+var doors=[]
+var street_lights=[]
+var foliage=[]
 const R=preload("res://scripts/rome.gd")
 const People=preload("res://scripts/people.gd")
 const Actor=preload("res://scripts/actor.gd")
@@ -72,6 +81,7 @@ var tour
 func _ready():
 	get_tree().auto_accept_quit=false
 	hud.game=self
+	panel.setup(self)
 	Layout.build(self)
 	water.connect_city(objects)
 	gutters.water=water
@@ -95,19 +105,22 @@ func _ready():
 		citizens.append(npc)
 	var kit=[]
 	for i in 48:kit.append(load("res://art/rooms/%s%d.png"%[["tavern","civic","accents"][i/16],i%16]))
-	for i in People.HOSTS.size():
+	for i in 16:kit.append(load("res://art/day/domus%d.png"%i))
+	for i in People.HOSTS.size()+1:
 		var r=Room.new()
 		interior.add_child(r)
 		r.init_room(i,kit)
 		r.hide()
 		rooms.append(r)
 		Dressing.configure(r)
+		if i==R.HOUSE:continue
 		var npc=Actor.new()
 		r.add_child(npc)
 		npc.setup(People.HOSTS[i],i+100)
 		hosts.append(npc)
 		Visitors.populate(self,r)
 	life.setup(self)
+	daily.setup(self)
 	activities.setup(self)
 	add_child(effects)
 	effects.z_index=4
@@ -117,6 +130,7 @@ func _ready():
 	water_sound=sound("fountain",-70,true)
 	wagon_sound=sound("hooves",-70,true)
 	set_view()
+	atmosphere.setup(self)
 	nearby()
 	if OS.has_feature("editor") and "--tour-test" in OS.get_cmdline_user_args():
 		tour=load("res://tests/tour.gd").new()
@@ -140,13 +154,19 @@ func toggle_mute():
 func put(id:int,x:float,y:float,w:float,site=false):
 	var p=Vector2(x,y)
 	var previous_count=blocks.size()
-	if not texture_cache.has(id):
+	var source_id=Front.source(id,w)
+	if not texture_cache.has(source_id):
 		var file="obj%d"%id if id<50 else "prop%d"%(id-50)
 		if id>=70:file="life/item%d"%(id-70)
+		if id>=84:file="day/hortus%d"%(id-80)
+		if id==0:file="day/amphi"
+		if id==2:file="day/circus"
 		if id==75:file="obj33"
-		texture_cache[id]=load("res://art/"+file+".png")
+		if source_id!=id:file="obj%d"%source_id
+		if source_id==45:file="day/hortus0"
+		texture_cache[source_id]=load("res://art/"+file+".png")
 	var spr=Sprite2D.new()
-	spr.texture=texture_cache[id]
+	spr.texture=texture_cache[source_id]
 	var sz=spr.texture.get_size()
 	var height=sz.y*w/sz.x
 	spr.scale=Vector2.ONE*w/sz.x
@@ -159,19 +179,24 @@ func put(id:int,x:float,y:float,w:float,site=false):
 	spr.position=p
 	spr.offset=Vector2(0,-sz.y/2)
 	city.add_child(spr)
-	var building=id<=29 or (id>=36 and id<=44) or id==78
+	var building=id<=29 or (id>=36 and id<=45) or id==78
 	if site: site_sprites[id]=spr
 	if id==53:spr.reparent(streets,false)
-	objects.append([spr,Rect2(x-w/2,y-height,w,height),id])
-	if id!=53:streets.shadows.append([p,w,height,building and id not in [5,15,40,10]])
-	if not R.LIMIT.grow(w/2).has_point(p):return
+	if id==92:street_lights.append(spr)
+	if id in [30,32,84,85,86,87,88,89,90,91]:foliage.append(spr)
+	Front.fit(spr,source_id,w,doors)
+	var drawn=sz*spr.scale
+	objects.append([spr,Rect2(x-drawn.x/2,y-drawn.y,drawn.x,drawn.y),id])
+	if id!=53:streets.shadows.append([p,drawn.x,drawn.y,building and id not in [5,15,40,10]])
+	if id in [88,89,90,91] or not R.LIMIT.grow(w/2).has_point(p):return
 	if id==5 or id==15:
 		var n=1 if id==5 else 3
 		var gap=0.286*w if n==1 else 0.19*w
 		var pier=(w-gap*n)/(n+1)
 		for j in n+1: blocks.append(Rect2(x-w*0.5+j*(pier+gap)-5,y-22,pier+10,26))
 	elif building:
-		var depth=clampf(height*0.45,35,150)
+		var footprint_height={0:261.,2:262.}.get(id,height)
+		var depth=clampf(footprint_height*0.45,35,150)
 		var wide=w*0.94
 		if id in [0,8,18,12,14,2]:
 			blocks.append(Rect2(x-w*0.48,y-depth,w*0.96,depth*0.79))
@@ -180,8 +205,8 @@ func put(id:int,x:float,y:float,w:float,site=false):
 	elif id==76:
 		blocks.append(Rect2(x-w/2,y-height,w,height))
 	elif id!=53:
-		var wide=16.0 if id in [30,32,50,58,59] else w*0.76
-		var depth=clampf(height*0.24,10,32)
+		var wide=16.0 if id in [30,32,50,58,59,84,85,86,87,92] else w*0.76
+		var depth=14. if id in [84,85,86,87,92] else clampf(height*0.24,10,32)
 		blocks.append(Rect2(x-wide/2-3,y-depth,wide+6,depth+3))
 	for j in range(previous_count,blocks.size()):owners.append([id,x,y])
 func cell(p:Vector2) -> Vector2i:
@@ -245,7 +270,8 @@ func world_to_screen(p:Vector2) -> Vector2:
 func room_id():
 	return R.SITES[current][4] if current>=0 else -1
 func active_people() -> Array:
-	return rooms[room_id()].people if current>=0 else citizens
+	var all=rooms[room_id()].people if current>=0 else citizens
+	return all.filter(func(a):return a.visible)
 func tell(message):
 	notice=message
 	notice_time=3.35
@@ -320,6 +346,7 @@ func interact():
 			var a=target.actor
 			var words=a.spec[6+a.visits%2]
 			if a.visits%3==2:words=life.context_line(a)
+			if a.shift!="":words=daily.words(a)
 			dialogue={"title":a.spec[1],"role":a.spec[2],"text":words,"image":a.portrait,"status":life.status(a)}
 			a.visits+=1
 			sound("hello")
@@ -358,6 +385,8 @@ func enter(next:int):
 		current=next
 		var r=rooms[room_id()]
 		r.show()
+		daily.update()
+		for a in r.people:daily.attend(a,0.)
 		room_art=r.backdrop
 		effects.room=r
 		if room_id()==3:
@@ -386,6 +415,7 @@ func enter(next:int):
 	streets.visible=current<0
 	player.advance(clock,0,Vector2.ZERO)
 	set_view()
+	atmosphere.update(0.)
 	nearby()
 func map_toggle():
 	if current>=0:return
@@ -405,6 +435,7 @@ func _unhandled_input(event):
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 			return
 		if k==KEY_V:toggle_mute()
+		if panel.change(k):return
 		if not dialogue.is_empty():
 			if k in [KEY_E,KEY_SPACE,KEY_ENTER,KEY_ESCAPE]:interact()
 			return
@@ -417,6 +448,7 @@ func _unhandled_input(event):
 		if k in [KEY_M,KEY_TAB]:map_toggle()
 		elif k==KEY_R and current<0:toggle_water()
 		elif k==KEY_G and current<0:visit(34)
+		elif k==KEY_F and current<0:visit(R.HOME)
 		elif show_map:
 			if k==KEY_ESCAPE:map_toggle()
 			elif k in [KEY_ENTER,KEY_SPACE,KEY_E]:visit(hud.map_focus)
@@ -432,6 +464,13 @@ func _unhandled_input(event):
 			travel=0
 			room_intro=0.
 			help_time=0.0 if help_time>0.0 else 10.0
+	if panel.open:
+		if event is InputEventMouseMotion and panel.dragging:panel.slide(event.position)
+		if event is InputEventMouseButton:
+			if not event.pressed:panel.dragging=false
+			elif event.button_index==MOUSE_BUTTON_LEFT:panel.click(event.position)
+			elif event.button_index==MOUSE_BUTTON_RIGHT:panel.toggle()
+		return
 	if event is InputEventMouseMotion and show_map:
 		hud.map_hover=hud.site_at(event.position)
 		if hud.map_hover>=0:hud.map_focus=hud.map_hover
@@ -448,6 +487,7 @@ func toggle_water():
 	sound("map",-10)
 func click(p:Vector2):
 	if not dialogue.is_empty():interact();return
+	if panel.click(p):return
 	if current<0 and hud.WATER.has_point(p):toggle_water();return
 	if show_map:
 		var idx=hud.site_at(p)
@@ -504,6 +544,9 @@ func _process(dt):
 		wagon_sound.volume_db=move_toward(wagon_sound.volume_db,-70,dt*130)
 		return
 	clock+=dt
+	sky.tick(dt,panel.open)
+	daily.update()
+	water.rain=sky.rain
 	notice_time=maxf(0,notice_time-dt)
 	water.tick(dt)
 	life.tick(dt)
@@ -520,7 +563,7 @@ func _process(dt):
 	elif bath_fx!=null:bath_fx.redraw_water()
 	help_time=maxf(0,help_time-dt)
 	var old=player.position
-	var dir=Vector2(float(down(KEY_D,KEY_RIGHT))-float(down(KEY_A,KEY_LEFT)),float(down(KEY_S,KEY_DOWN))-float(down(KEY_W,KEY_UP))).normalized()
+	var dir=Vector2.ZERO if panel.open else Vector2(float(down(KEY_D,KEY_RIGHT))-float(down(KEY_A,KEY_LEFT)),float(down(KEY_S,KEY_DOWN))-float(down(KEY_W,KEY_UP))).normalized()
 	if dir!=Vector2.ZERO:
 		if player.seated:
 			activities.rise()
@@ -559,6 +602,7 @@ func _process(dt):
 				hide_me=spr.is_pixel_opaque(spr.to_local(player.position-Vector2(0,32)))
 			spr.modulate.a=move_toward(spr.modulate.a,0.29 if hide_me else 1.0,dt*6.0)
 	else:rooms[room_id()].update_view(clock,player,dt)
+	atmosphere.update(dt)
 	nearby()
 	if route.is_empty() and not nav_label.is_empty():
 		var perform=nav_action
@@ -573,7 +617,11 @@ func _process(dt):
 		for a in active_people():
 			if a.spec[1]==label and player.position.distance_to(a.position)<66:
 				target={"kind":"talk","actor":a,"label":"交谈 · "+a.spec[1]}
-		if perform:interact()
+				if perform:interact()
+				return
+		if not perform:return
+		if label=="回到街上" and target.get("kind")=="leave":interact()
+		elif target.has("site") and R.SITES[target.site][5]==label:interact()
 
 func mix_streets(dt):
 	var volume=.0
@@ -610,3 +658,19 @@ func finish(code=0):
 			child.queue_free()
 	await get_tree().create_timer(0.18).timeout
 	get_tree().quit(code)
+
+func sleep_home():
+	if current<0 or room_id()!=R.HOUSE or transition:return
+	transition=true
+	stop_path()
+	var tween=create_tween()
+	tween.tween_property(self,"fade",1.,.32)
+	tween.tween_callback(func():
+		sky.sleep_until_dawn()
+		sky.settle()
+		daily.update()
+		atmosphere.update(.0)
+		player.face=0
+		tell("一夜好眠。今天是 %d 月 %d 日，清晨七点。"%[sky.month,sky.day]))
+	tween.tween_property(self,"fade",0.,.5)
+	tween.tween_callback(func():transition=false)

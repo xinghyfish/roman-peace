@@ -4,6 +4,20 @@
 
 ![斗兽场谷地](docs/开场.png)
 
+## 1.3　天光与归家
+
+按 **T** 或点左上角的时钟。把时间拖到傍晚，选 **24×** 并收起面板，看看圣道的影子如何伸长。果贩结束一天的买卖，卢基乌斯提着灯走上夜巡路线。再切到阵雨，雨点会在石板上溅开，河口的排水也会增加。
+
+![时辰与天气面板](docs/时辰与天气.png)
+
+按 **F** 沿街走到你在城里的家「双燕宅」，抵达后按 **E** 进门。你是负责核对市集货单的地方税务官。西边账房的蜡板记录今天从菜圃运到集市的菜筐。先核账，再去钱箱压印封存，之后就能在卷宗格里查到。封印前有新货送达，需要再核一次。中庭接雨的水池旁有家神龛、肖像和两张卧榻。东厢有家书、衣橱和一张能睡到次日早上七点的床。摸摸家猫「琥珀」，它会跟着你穿过中庭。
+
+![夜里的双燕宅中庭](docs/双燕宅.png)
+
+日期从公元 145 年 4 月 21 日早上 09:10 开始。默认现实一秒相当于游戏一分钟，全天约 24 分钟。打开时辰面板时会暂停计时，角色仍会行走。日期、时间和天气都能分别调整，手动选择的天气一直保持到改回「自动」。回看同一天会得到同一份自动天气预报。调时改变光线和作息，已经发生的交易、互动和存货不会倒转。关掉游戏后，本次漫游、账目与天气设置一同重置。
+
+建筑调整以街面门洞的净高为准。程序为 62 个有门或拱券的立面实例检查了 69 组尺寸，同一层连续开间用最矮一处作基准。最低净高 70 个世界单位，玩家和居民计入步行起伏后的最高值不到 60。屋顶、台阶与道路碰撞范围分开处理。小块宅地改用独门住宅，圆形剧场和大竞技场重新绘制。河岸散植香草，宅前放陶罐、花木和路灯，保留通往街道的石板小径。
+
 ## 1.2　酒馆与兽栏
 
 从开场往右上走，进弗拉维圆形剧场。沿中间的通道向北，在围栏外观察狮子和豹。坐在长凳上等一会儿，饲养人会从身边经过。
@@ -16,7 +30,7 @@
 
 ![餐厅的长凳与西边的炉灶间](docs/酒馆.png)
 
-八座建筑都有中央大厅和两侧空间，镜头会随人左右、上下移动。室内共有 166 处互动点，其中 50 个座位可以入座。街上另有十张石凳，分布在浴场门前、泉庭、台伯河畔和集市等地。试试去浴场洗手、拿浴巾，或拿上面包和无花果，到市场用铜秤称一称。
+八座公共建筑都有中央大厅和两侧空间，镜头会随人左右、上下移动。这八处共有 166 处互动点，其中 50 个座位可以入座。街上另有十张石凳，分布在浴场门前、泉庭、台伯河畔和集市等地。试试去浴场洗手、拿浴巾，或拿上面包和无花果，到市场用铜秤称一称。
 
 ## 1.1　水渠街市
 
@@ -42,6 +56,12 @@
 | 收起谈话 | E、空格、回车或 Esc | 点击画面 |
 | 供排水路线 | R，街道与城图都能切换 | 点右上角水道 |
 | 前往分水池 | G，抵达后按 E 调节 | 打开水道后点前往分水池 |
+| 时辰与天气 | T 显示或关闭 | 点左上角时钟，拖动时间线 |
+| 调整时间 | [ / ] 前后移一小时，面板内左右键微调 15 分钟 | 在面板内点日期或时间按钮 |
+| 日期 | 面板内上下键切换日期 | 上个月、前一天、后一天、下个月 |
+| 暂停计时和变速 | P 暂停或恢复，− / + 切换速度 | 暂停、1×、4×、12×、24× |
+| 天气 | Y 轮换天气，包括自动 | 点天气图标 |
+| 回家 | F，抵达后按 E | 城图点「我的家」，或直接点住宅 |
 | 城图 | M 或 Tab，方向键选择，回车出发 | 点右上角城图，再点地标 |
 | 中断自动行走 | 任意移动键或 Esc | 右键 |
 | 返回街道 | Esc，或在下方出口按 E | 点金色箭头或右上角返回 |
@@ -56,9 +76,9 @@
 - **沿水而行**　图拉真浴场 → 图拉真市场 → 纪功柱 → 万神殿 → 和平祭坛 → 过桥到哈德良陵墓。
 - **去帕拉蒂尼山**　参观尤利亚巴西利卡，再去弗拉维皇宫面见安敦宁·庇护。大竞技场就在宫殿以南。
 
-城图收录 38 处地点。斗兽场、万神殿、尤利亚元老院、图拉真市场、图拉真浴场、弗拉维皇宫、尤利亚巴西利卡和葡萄藤酒馆各有独立室内场景。街上有 28 位居民，室内有 8 位主人和 33 位访客。这一版新增 9 只猫狗和 2 只猛兽。没有强制任务或战斗。
+城图收录 39 处地点。斗兽场、万神殿、尤利亚元老院、图拉真市场、图拉真浴场、弗拉维皇宫、尤利亚巴西利卡、葡萄藤酒馆与双燕宅各有独立室内场景。双燕宅新增 32 处互动点，九处室内合计 198 处。街上有 28 位居民，室内有 8 位主人和 33 位访客。全城有 10 只猫狗和 2 只猛兽。没有强制任务或战斗。
 
-[查看完整城图](docs/城图.png) · [皇宫对话](docs/皇宫.png) · [原画与生成提示词](docs/ART.md) · [居民步行与市政设施图集](docs/LIFE_ART.md) · [家具、坐姿与动物图集](docs/ROOM_ART.md)
+[查看完整城图](docs/城图.png) · [皇宫对话](docs/皇宫.png) · [原画与生成提示词](docs/ART.md) · [居民步行与市政设施图集](docs/LIFE_ART.md) · [家具、坐姿与动物图集](docs/ROOM_ART.md) · [双燕宅与街景素材](docs/DAY_ART.md)
 
 ## 时代与取舍
 
@@ -68,6 +88,16 @@
 - [维纳斯与罗马神庙](https://colosseo.it/en/marvels/temple-of-venus-and-roma/)和[福斯蒂娜神庙](https://colosseo.it/en/marvels/temple-of-antoninus-and-faustina/)用于核对当时已建成的神庙和称谓。
 - 罗马市旅游局的[万神殿](https://turismoroma.it/en/places/pantheon)、[图拉真市场](https://www.turismoroma.it/en/node/208)与[图拉真纪功柱](https://www.turismoroma.it/en/node/1021)用于核对光照、街区和纪功柱细节。
 - [《弗龙托书信集》年表](https://en.wikisource.org/wiki/The_Correspondence_of_Marcus_Cornelius_Fronto/Volume_1/Chronological_Table)用于核对人物关系与年代。
+
+### 罗马的天气与作息
+
+七类天气包括晴朗、薄云、阴天、细雨、阵雨、雷雨和雾。逐月采用[世界气象组织世界天气信息服务的罗马气候资料](https://worldweather.wmo.int/en/city.html?cityId=201)中 1971–2000 年的平均高低温、降水量与雨日数。现代观测用来模拟罗马当地的季节差异，无法复原公元 145 年的逐日天气。
+
+自动模式每天的降雨概率为当月平均雨日数除以当月天数。雨日的降水量服从下限 1 毫米的偏态分布，以月总量除以平均雨日数为均值。一次降雨有起止时间，附近时段渐转阴云。雾、云量、雷雨概率和降雨时段是根据季节设定的游戏参数。雾更常出现在凉季清晨，盛夏的雷雨偏向午后。降雨影响排水、菜地湿度、集雨池和居民避雨，雨停后地面逐渐变干。
+
+日出日落根据罗马纬度和一年中的日期近似计算，以当地太阳时正午为基准，按儒略历规则置闰。居民的上工、午休、夜巡和归家安排为剧情设计。太阳落下后仍可进公共建筑，部分主人和访客会离开。市民回到岗位后会接着完成手上的工作。
+
+双燕宅参考了[庞贝考古公园发掘指南第 51 页](https://pompeiisites.org/wp-content/uploads/A-Guide-to-the-Pompeii-Excavations-2.pdf#page=51)介绍的银行家凯基利乌斯·尤昆杜斯住宅，借用中庭、家神龛、账房和蜡板收据等生活线索。屋主的职务、住宅格局、核账和封存流程均为游戏创作。
 
 ### 水道与植栽
 
@@ -81,7 +111,11 @@
 | --- | --- |
 | scenes/city.tscn | 主场景、街道、室内、镜头与界面层 |
 | scripts/rome.gd | 地标坐标、拉丁名、介绍和室内编号 |
-| scripts/layout.gd、ground.gd、streets.gd | 街道中心线、陈设、桥梁、树阵和铺装 |
+| scripts/layout.gd、ground.gd、streets.gd | 街道中心线、陈设、桥梁、庭院植物和铺装 |
+| scripts/frontage.gd、frontage.gdshader | 门洞测量、入口层缩放和立面配准 |
+| scripts/almanac.gd、sky_panel.gd | 季节、日历、天气预报与玩家控制 |
+| scripts/daily.gd | 工时、午休、巡夜、避雨与室内访客 |
+| scripts/atmosphere.gd、daylight.gdshader、weather_floor.gd | 环境光、灯火、降雨、地面积水和投影 |
 | scripts/water.gd、water_fx.gd、water.gdshader、drainage.gd | 分水、取水、水面、喷泉、田沟及河口 |
 | scripts/life.gd | 36 人的工作路线、供货、库存、灌溉和收成 |
 | scripts/people.gd、actor.gd | 人物台词、工种动作和四向步行动画 |
@@ -93,6 +127,7 @@
 | docs/sources、docs/prepare.gd | 11 张原始素材图与图集拆分工具 |
 | docs/life、docs/prepare_life.gd | 9 张新图集和以脚底为原点的拆帧脚本 |
 | docs/rooms、docs/prepare_rooms.gd | 五张图集与 80 个家具、动物和坐姿素材的拆分脚本 |
+| docs/day、docs/prepare_day.gd、docs/day_sounds.py | 庭院、植栽与家具图集拆分，雨声、雷声与虫鸣合成 |
 | docs/room_sounds.py | 落座、陶罐、水声、猫狗声合成，依赖 NumPy |
 | docs/street_sounds.py | 流水与马车声合成，依赖 NumPy |
 | docs/soundtrack.py | 原创循环拨弦曲、鸟鸣与交互音效的合成脚本 |
@@ -105,16 +140,19 @@ mkdir -p .build
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . -- --tour-test
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/city_life.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/interiors.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/day.gd
 ```
 
 城市测试检查 25 条街段的通行宽度、每一处工作点和入口、配水及河口响应、所有居民的步行动画与活动。测试以固定步长模拟 180 秒，每步核对田里、筐中、车上、摊位和已售出的菜量。另有一次断粮和补货检查。
 
 室内测试逐一检查可达性、镜头边界、座位起身、访客对话、火盆、猫狗跟随、兽栏和洗浴，还会完成一次磨麦、烤制、取面包和用餐的过程。
 
-录制演示时，tests/preview.gd 游览剧场和浴场，tests/life_preview.gd 从街泉走到分水池与车马集市，tests/rooms_preview.gd 演示看狮子、给猫添水、落座和烤面包。三条路线都通过游戏内的移动和交互完成。
+日历测试逐月抽取固定种子的 400 年天气，检查平均雨日和降水量。也会验证门洞尺寸、昼夜巡逻、室内开闭、运货中断和恢复、集雨与新宅的核账和睡眠。用窗口运行 tests/day.gd 会额外检查时辰面板的鼠标操作。
+
+录制演示时，tests/preview.gd 游览剧场和浴场，tests/life_preview.gd 从街泉走到分水池与车马集市，tests/rooms_preview.gd 演示看狮子、给猫添水、落座和烤面包。tests/day_preview.gd 从斗兽场的晴天开始，调快时间，走过夜雨中的圣道，回家核账睡觉。四条路线都通过游戏内的移动和交互完成。
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path . --write-movie .build/rooms.avi --fixed-fps 30 --script tests/rooms_preview.gd
+/Applications/Godot.app/Contents/MacOS/Godot --path . --write-movie .build/day.avi --fixed-fps 30 --script tests/day_preview.gd
 ```
 
 本机导出预设使用 Godot 4.8 官方发行包中的 macos.zip，缓存于 .build。若迁移到其他电脑，可在导出预设中清空自定义模板路径，改用编辑器安装的对应版本模板。中文界面优先使用本机的宋体和苹方。已在 Apple Silicon Mac 上运行。独立应用含本地临时签名，未经 Apple 公证。

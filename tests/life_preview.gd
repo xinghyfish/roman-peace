@@ -17,6 +17,10 @@ func show_city():
 	change_scene_to_file("res://scenes/city.tscn")
 	await scene_changed
 	g=current_scene
+	g.sky.set_weather(0)
+	g.sky.pace(0)
+	g.sky.settle()
+	g.daily.update()
 	await pause(1.5)
 	g.navigate(Vector2(2264,1507))
 	await at_destination()

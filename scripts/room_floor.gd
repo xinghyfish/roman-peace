@@ -3,17 +3,22 @@ extends Node2D
 # Floors, side galleries, pools, wall returns and the entrance have world coordinates.
 const TILE=preload("res://art/tile0.png")
 const SAND=preload("res://art/tile3.png")
-const TRIM=["733733","51313a","6f2438","265560","994127","9f4735","245550","7e382b"]
-const STONE=["f1e6d4","f8e8dc","f7dfc0","cde8eb","ffe2bc","ebb28b","e0e0cb","f4cc99"]
-const BAY=[808,738,788,820,830,620,706,406]
-const CUT=[252,240,249,239,256,261,244,248]
+const TRIM=["733733","51313a","6f2438","265560","994127","9f4735","245550","7e382b","81342a"]
+const STONE=["f1e6d4","f8e8dc","f7dfc0","cde8eb","ffe2bc","ebb28b","e0e0cb","f4cc99","ead5b8"]
+const BAY=[808,738,788,820,830,620,706,406,712]
+const CUT=[252,240,249,239,256,261,244,248,492]
 const MOSAICS=[
 	[144,285,480,148,404,177],[148,267,472,181,350,151],
 	[113,275,533,176,376,166],[76,270,610,178,421,163],
 	[183,278,391,163,299,142],[173,297,416,124,331,135],
-	[197,300,371,121,327,134],[196,303,365,115,288,113]]
+	[197,300,371,121,327,134],[196,303,365,115,288,113],[211,598,1114,340,366,116]]
 var room_id
 var shadows=[]
+var sun_strength=1.
+var last_sun=1.
+var bearing=1.
+var last_bearing=1.
+var rain=0.
 var phase=0.
 var tex
 var rim
@@ -139,7 +144,7 @@ func _draw():
 		fill(Rect2(x+3,265,2,505),Color("ffffdc93"))
 	var m=MOSAICS[room_id]
 	if room_id!=4:
-		mat(Vector2(720,496),Vector2(m[4],m[5]),Rect2(m[0],m[1],m[2],m[3]),Color.WHITE)
+		mat(Vector2(720,535 if room_id==8 else 496),Vector2(m[4],m[5]),Rect2(m[0],m[1],m[2],m[3]),Color.WHITE)
 	else:
 		mat(Vector2(720,667),Vector2(218,92),Rect2(178,274,408,184),Color("ffffffe8"))
 		for x in [352,784]:pen(Rect2(x,348,304,192))
@@ -175,8 +180,10 @@ func _draw():
 		draw_circle(Vector2(-.13,.06),.78,Color("3215212a"))
 	draw_set_transform(Vector2.ZERO)
 	# Angled shafts of light fade into the floor.
+	last_sun=sun_strength
+	last_bearing=bearing
 	for x in [68,380,945]:
 		var a=Vector2(x,212)
-		var h=Vector2(190,466)
+		var h=Vector2(261*bearing,466)
 		var w=Vector2(85,0)
-		draw_polygon([a,a+w,a+w*1.6+h,a+h],[Color("fff4b43f"),Color("fff4c939"),Color("fff4c900"),Color("fff4c900")])
+		draw_polygon([a,a+w,a+w*1.6+h,a+h],[Color(1.,.955,.71,.25*sun_strength),Color(1.,.955,.77,.225*sun_strength),Color("fff4c900"),Color("fff4c900")])

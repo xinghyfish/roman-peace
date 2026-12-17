@@ -9,6 +9,10 @@ func demo():
 	change_scene_to_file("res://scenes/city.tscn")
 	await scene_changed
 	g=current_scene
+	g.sky.set_weather(0)
+	g.sky.pace(0)
+	g.sky.settle()
+	g.daily.update()
 	await wait_seconds(1.9)
 	g.click(g.world_to_screen(g.citizens[0].position-Vector2(0,25)))
 	await wait_seconds(3.3)

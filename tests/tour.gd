@@ -12,6 +12,7 @@ func snap(label:String):
 	if not shots:return
 	g.set_view()
 	g.cam.force_update_scroll()
+	g.atmosphere.update(.0)
 	g.hud.queue_redraw()
 	await g.get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -31,6 +32,10 @@ func movement(k,pressed):
 	Input.flush_buffered_events()
 func run(world):
 	g=world
+	g.sky.set_weather(0)
+	g.sky.pace(0)
+	g.sky.settle()
+	g.daily.update()
 	shots=DisplayServer.get_name()!="headless"
 	await g.get_tree().process_frame
 	g.set_process(false)
@@ -103,15 +108,19 @@ func run(world):
 			continue
 		g.enter(i)
 		check(g.current==i and g.room_id()==d[4],"room "+d[5])
-		check(g.active_people().size()>=4 and g.hosts[d[4]] in g.active_people(),"host and visitors "+d[5])
-		await snap("room%d"%d[4])
-		var a=g.active_people()[0]
-		g.player.position=a.position+Vector2(-30,26)
-		g.nearby()
-		key(KEY_E)
-		check(g.dialogue.get("title")==a.spec[1],"talk "+d[5])
-		if d[4] in [1,2,7]:await snap("dialog%d"%d[4])
-		key(KEY_SPACE)
+		if d[4]==R.HOUSE:
+			check(g.active_people().is_empty() and g.activities.things().size()>=20,"private residence")
+			await snap("room8")
+		else:
+			check(g.active_people().size()>=4 and g.hosts[d[4]] in g.active_people(),"host and visitors "+d[5])
+			await snap("room%d"%d[4])
+			var a=g.active_people()[0]
+			g.player.position=a.position+Vector2(-30,26)
+			g.nearby()
+			key(KEY_E)
+			check(g.dialogue.get("title")==a.spec[1],"talk "+d[5])
+			if d[4] in [1,2,7]:await snap("dialog%d"%d[4])
+			key(KEY_SPACE)
 		g.player.position=g.EXIT
 		g.nearby()
 		check(g.target.get("kind")=="leave","exit "+d[5])
@@ -163,5 +172,5 @@ func run(world):
 		check(g.current==-1,"actual keyboard leave")
 	var people=g.citizens.size()
 	for r in g.rooms:people+=r.people.size()
-	print("TOUR sites=",R.SITES.size()," rooms=",g.hosts.size()," actors=",people," errors=",failures)
+	print("TOUR sites=",R.SITES.size()," rooms=",g.rooms.size()," actors=",people," errors=",failures)
 	g.finish(failures)

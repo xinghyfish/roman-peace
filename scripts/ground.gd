@@ -44,6 +44,16 @@ func _draw():
 		cobble(Rect2(i[0],i[1],i[2],i[3]),3,1.7)
 	for road in Roads.LANES: band(Roads.points(road),road[0]-8)
 	for a in PLACES: plaza(Rect2(a[0],a[1],a[2],a[3]))
+	# A narrow stone path runs from the street to the mosaic doorstep.
+	plaza(Rect2(2535,1667,175,58))
+	for i in 3:
+		var p=Vector2(2596,1714+i*9)
+		draw_rect(Rect2(p-Vector2(1,1),Vector2(56,11)),BORDER)
+		cobble(Rect2(p,Vector2(54,8)),0,2.18)
+	for x in [2576,2670]:
+		draw_arc(Vector2(x,1703),8,0,TAU,28,Color("a46b52"),1.4)
+		for i in 4:
+			draw_line(Vector2(x,1703),Vector2(x,1703)+Vector2.from_angle(PI*.5*i)*6,Color("8c5747"),2.)
 	# Borders of the Via Sacra and the ceremonial approach.
 	for y in [1362,1430]:
 		draw_line(Vector2(1496,y),Vector2(2830,y),Color("ae775b"),3)

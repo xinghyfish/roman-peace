@@ -58,7 +58,7 @@ func put(k,x,y,w,h,depth=18,action="",title="",words=""):
 	floor_art.shadows.append([p,size])
 	if h>42:large.append([sp,Rect2(p-Vector2(w/2,h),size)])
 	if k in [22,44]:fountains.append([sp,p,size,k])
-	if k in [14,7,47]:lamps.append([sp,p-Vector2(0,h*(.77 if k in [14,47] else .42)),true])
+	if k in [14,7,47,59]:lamps.append([sp,p-Vector2(0,h*(.77 if k in [14,47,59] else .42)),true])
 	if action!="":
 		var prop={"node":sp,"p":p,"at":p+Vector2(0,21),"area":Rect2(p-Vector2(w/2,h),size),"name":title,"words":words,"act":action,"key":"%d-%d"%[id,props.size()],"texture":tex,"n":0,"k":k}
 		props.append(prop)

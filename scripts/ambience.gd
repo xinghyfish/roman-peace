@@ -10,6 +10,13 @@ func tick(t):
 	queue_redraw()
 func _draw():
 	if room!=null:
+		if room.id==8:
+			for i in 7:
+				var u=fposmod(time*1.4+i*.229,1.)
+				var p=Vector2(720+sin(i*17.46)*44,330+cos(i*3.87)*13)
+				draw_set_transform(p,0.,Vector2(1.,.39))
+				draw_arc(Vector2.ZERO,1.+u*11.,0.,TAU,20,Color(.78,1.,1.,(.13+room.floor_art.rain*.77)*(1.-u)),1.)
+			draw_set_transform(Vector2.ZERO)
 		for s in room.fountains:
 			var p=s[1]
 			var w=s[2].x

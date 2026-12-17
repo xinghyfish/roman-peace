@@ -66,7 +66,10 @@ func touch(g):
 		follow=0.
 		mode="idle"
 		timer=3.
-		g.tell(nickname+"在你身边停下，晒起了太阳。")
+		var line="在你身边停下，晒起了太阳。" if g.sky.daylight>.55 and g.sky.cloud<.4 else "在你脚边卧了下来，轻轻打了个哈欠。"
+		if room==null and g.sky.rain>.15:line="甩了甩毛上的水，跑去檐下躲雨。"
+		g.tell(nickname+line)
+		if g.sky.rain>.15 and room==null:walk(g,shelter(g))
 	else:
 		follow=24.
 		mode="follow"
@@ -79,6 +82,15 @@ func drink_at(g,p):
 	mode="bowl"
 	timer=0.
 	walk(g,p+Vector2(-21,4))
+func shelter(g):
+	var nearest=anchor
+	var dist=INF
+	for d in g.R.SITES:
+		var p=Vector2(d[1],d[2]+13)
+		if d[4]>=0 and p.distance_to(anchor)<dist:
+			nearest=p
+			dist=p.distance_to(anchor)
+	return nearest+Vector2(38 if species==0 else -41,0)
 func tick(g,dt):
 	clock+=dt
 	affection=maxf(0.,affection-dt)
@@ -114,8 +126,13 @@ func tick(g,dt):
 			heading=1 if g.player.position.x>position.x else -1
 		timer=.32
 	elif mode=="idle" and walking.is_empty() and timer<=0:
-		waypoint=(waypoint+1)%patrol.size()
-		walk(g,patrol[waypoint])
+		if room==null and (g.sky.rain>.27 or g.sky.daylight<.16):
+			var rest=shelter(g)
+			if position.distance_to(approach(g,rest))>9:walk(g,rest)
+			timer=2.
+		else:
+			waypoint=(waypoint+1)%patrol.size()
+			walk(g,patrol[waypoint])
 	var pace=[39.,56.,30.,44.][species]
 	if mode=="follow":pace=clampf(1.94*position.distance_to(g.player.position),58.,215.)
 	if mode=="bowl":pace=87.

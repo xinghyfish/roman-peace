@@ -13,6 +13,9 @@ var loaves=0
 var seats_tried=0
 var play_count=0
 var flour=0
+var entries={}
+var sealed={}
+var cistern=0.25
 func setup(world):
 	g=world
 	for item in g.objects:
@@ -33,6 +36,7 @@ func setup(world):
 	adopt(0,"蜂蜜",[789,524,664,605,390,524,214,526,732,391],7)
 	adopt(1,"小橄榄",[1182,629,1255,519,983,560,807,652],2)
 	adopt(0,"黑枣",[601,426,415,525,294,634,539,588],5)
+	adopt(0,"琥珀",[817,605,568,544,280,454,535,360,841,387,1138,569,1242,689],8)
 	adopt(2,"努比亚狮",[424,477,601,471,582,416,413,427],4)
 	adopt(3,"斑点豹",[1012,444,833,479,846,408,1022,465],4)
 func adopt(species,name,path,rid=-1):
@@ -51,7 +55,10 @@ func things():
 	return street_props if g.current<0 else g.rooms[g.room_id()].props
 func animals():
 	return street_animals if g.current<0 else g.rooms[g.room_id()].pets
+func received():
+	return g.life.consignments.get(g.sky.stamp(),0)
 func tick(dt):
+	cistern=clampf(cistern+dt*(g.sky.rain*.037-.00047*g.sky.daylight),0.,1.)
 	for a in animals():a.tick(g,dt)
 	for o in things():
 		if o.act=="bake" and o.has("ready") and g.clock>=o.ready and not o.has("done"):
@@ -66,8 +73,14 @@ func animal_target(a):
 func item_target(o):
 	var word=o.name
 	match o.act:
+		"sleep":word="睡到次日 07:00"
+		"basin":word="查看集雨池"
+		"ledger":word="核对今天的货单"
+		"seal":word="给钱箱加封"
+		"archive":word="翻阅已封账目"
+		"count":word="清点账款"
 		"sit":word="坐下休息"
-		"fire":word="熄灭火盆" if o.n%2==0 else "点燃火盆"
+		"fire":word=("熄灭" if o.n%2==0 else "点燃")+o.name
 		"water":word="捧水洗手 · "+o.name
 		"bake":word="取出面包" if o.has("done") else ("查看火候" if o.has("ready") else "烤一只面包")
 		"bowl":word="给蜂蜜添水"
@@ -133,6 +146,37 @@ func activate(o):
 	play_count+=1
 	var msg=""
 	match o.act:
+		"sleep":
+			g.sleep_home()
+			return
+		"basin":
+			msg=("雨滴在天井下溅开。" if g.sky.rain>.1 else "檐下的水正慢慢渗入蓄水井。")+"池中已有 %d%% 的水。"%roundi(cistern*100)
+		"ledger":
+			var today=g.sky.stamp()
+			if sealed.has(today):
+				var later=received()-entries[today]
+				msg="今天的钱箱已封，明早再开新账。" if later==0 else "封账后又到了 %d 筐菜。你把货单夹在账册的附页里。"%later
+			else:
+				var crates=received()
+				entries[today]=crates
+				msg="已核对今天到市集的 %d 筐菜。带着蜡板去钱箱加封吧。"%crates
+				g.sound("page",-9)
+		"count":
+			msg="今天共到货 %d 筐。你在算板上把每一批的筹码排成一列。"%received()
+		"seal":
+			var today=g.sky.stamp()
+			if sealed.has(today):msg="印蜡完好，今天的账目已经封存。"
+			elif not entries.has(today):msg="先在账房的蜡板上核对今天的货单。"
+			elif entries[today]!=received():msg="又有新货到了，请重新核对蜡板。"
+			else:
+				sealed[today]=g.sky.date_text()+"　共 %d 筐"%entries[today]
+				msg="印章压进温热的蜡里。今日的账目已收入卷宗格。"
+				g.sound("pot",-13)
+		"archive":
+			var records="卷宗格里还有不少空位，先核账，再给钱箱加封。"
+			if not sealed.is_empty():records="已封存 %d 日账目。最后一份记录于 %s。"%[sealed.size(),sealed.values()[-1]]
+			inspect(o,records)
+			return
 		"sit":
 			seat=o
 			seats_tried+=1
@@ -145,7 +189,7 @@ func activate(o):
 		"fire":
 			for l in g.rooms[g.room_id()].lamps:
 				if l[0]==o.node:l[2]=o.n%2==0
-			msg="火盆熄了，周围暗了下来。" if o.n%2 else "火星又从铜盆里升了起来。"
+			msg=(o.name+"熄了，周围暗了下来。") if o.n%2 else (o.name+"又亮了起来。")
 		"water":
 			g.water.draw_water(1 if g.room_id()==3 else 0,.23)
 			wet=true
@@ -201,11 +245,18 @@ func activate(o):
 				msg="挑了一颗熟透的无花果。随身带着 %d 颗。"%fruit
 			else:msg="手里已有三颗，把余下的留给下一位客人吧。"
 		"weigh":
-			msg="铜盘平衡了。你称了称随身的 %d 块面包和 %d 颗无花果。"%[bread,fruit]
+			msg="两枚银币压低了左盘。你拣出一枚磨薄的，单独搁在蜡板旁。" if g.room_id()==g.R.HOUSE else "铜盘平衡了。你称了称随身的 %d 块面包和 %d 颗无花果。"%[bread,fruit]
 			var rocking=o.node.create_tween()
 			rocking.tween_property(o.node,"rotation",.06,.18).set_trans(Tween.TRANS_SINE)
 			rocking.tween_property(o.node,"rotation",0.,.65).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-		"sun":msg="晷针的影子落在石面第 %d 道刻痕旁。"%(int(g.clock/38.)%12+1)
+		"sun":
+			var sky=g.sky
+			var hour=sky.minutes/60.
+			if hour<sky.sunrise or hour>=sky.sunset:msg="太阳已在地平线下，石晷上看不见日影。"
+			elif sky.weather>=2:msg="云雾遮住了阳光，晷针的影子淡得看不清。"
+			else:
+				var mark=clampi(1+floori(12.*(hour-sky.sunrise)/(sky.sunset-sky.sunrise)),1,12)
+				msg="从日出算起，晷影落在白昼的第 %d 时。"%mark
 		"scent":msg=["松脂的气味里混着一点迷迭香。","你闻到一阵淡淡的玫瑰香。","瓶塞下藏着温暖的桂皮香。"][o.n%3]
 		"flowers":msg="轻轻拨开枝叶，指尖还留着花香。"
 		"market":inspect(o,"摊主正等下一批货。市集还存有 %d 份面包、%d 罐橄榄油和 %d 瓶香膏。"%[g.life.stores["面包"],g.life.stores["橄榄油"],g.life.stores["香膏"]]);return

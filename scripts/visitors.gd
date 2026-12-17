@@ -62,6 +62,7 @@ static func populate(g,r):
 static func tick(r,g,dt):
 	for a in r.people:
 		if a.index<200:continue
+		if g.daily.attend(a,dt):continue
 		var old=a.position
 		if not a.seated and a.spec[1]!=g.nav_label:
 			a.work_left-=dt

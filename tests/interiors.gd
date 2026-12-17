@@ -51,6 +51,10 @@ func run():
 	change_scene_to_file("res://scenes/city.tscn")
 	await scene_changed
 	g=current_scene
+	g.sky.set_weather(0)
+	g.sky.pace(0)
+	g.sky.settle()
+	g.daily.update()
 	g.set_process(false)
 	verify(g.activities.street_animals.size()>=4,"street pets")
 	for o in g.activities.street_props:

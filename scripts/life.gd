@@ -51,6 +51,7 @@ var plot=0
 var baskets=1
 var harvests=0
 var deliveries=0
+var consignments={}
 var sold=0
 var stock=1
 var measured=0
@@ -260,6 +261,9 @@ func complete(a):
 			elif a.task==1:
 				stock+=1
 				deliveries+=1
+				# Attribute each unloading to its actual calendar day, even after a rewind.
+				var stamp=g.sky.stamp()
+				consignments[stamp]=consignments.get(stamp,0)+1
 			else:g.water.draw_water(2,.22)
 		27:
 			if stock==0:carry=""
@@ -306,14 +310,15 @@ func tick(dt):
 			ferry_phase=0.
 			ferry_runs+=1
 	var groom=g.citizens[15]
-	var led=groom.task==2 and not groom.working
+	var led=groom.task==2 and not groom.working and groom.shift==""
 	stable.position=stable.position.move_toward(groom.position+Vector2(44,-4) if led else Vector2(2226,2266),dt*38)
 	stable.texture=g.Actor.HORSE[groom.pose if led else 0]
 	stable.scale=Vector2(74,55)/stable.texture.get_size()
 	stable.offset.y=-stable.texture.get_height()/2.
-	soil=clampf(soil+dt*(.043*g.water.rate.z-.042),.07,1.)
-	for i in 3:growth[i]=minf(1.,growth[i]+dt*(.004+.021*soil*minf(1.5,g.water.rate.z)))
+	soil=clampf(soil+dt*(.043*g.water.rate.z-.042+.082*g.sky.rain),.07,1.)
+	for i in 3:growth[i]=minf(1.,growth[i]+dt*(.004+.021*soil*minf(1.5,g.water.rate.z))*(.23+.77*g.sky.daylight))
 	for a in actors:
+		if g.daily.attend(a,dt):continue
 		var prev=a.position
 		# A selected speaker waits for the player to catch up.
 		if a.spec[1]!=g.nav_label:
