@@ -163,7 +163,7 @@ func put(id:int,x:float,y:float,w:float,site=false):
 		if id==2:file="day/circus"
 		if id==75:file="obj33"
 		if source_id!=id:file="obj%d"%source_id
-		if source_id==45:file="day/hortus0"
+		if source_id in Front.REBUILT:file="facades/obj%d"%source_id
 		texture_cache[source_id]=load("res://art/"+file+".png")
 	var spr=Sprite2D.new()
 	spr.texture=texture_cache[source_id]
@@ -186,17 +186,18 @@ func put(id:int,x:float,y:float,w:float,site=false):
 	if id in [30,32,84,85,86,87,88,89,90,91]:foliage.append(spr)
 	Front.fit(spr,source_id,w,doors)
 	var drawn=sz*spr.scale
-	objects.append([spr,Rect2(x-drawn.x/2,y-drawn.y,drawn.x,drawn.y),id])
-	if id!=53:streets.shadows.append([p,drawn.x,drawn.y,building and id not in [5,15,40,10]])
+	var anchor=p+Vector2(spr.offset.x*spr.scale.x,0)
+	objects.append([spr,Rect2(anchor.x-drawn.x/2,y-drawn.y,drawn.x,drawn.y),id])
+	if id!=53:streets.shadows.append([anchor,drawn.x,drawn.y,building and id not in [5,15,40,10]])
 	if id in [88,89,90,91] or not R.LIMIT.grow(w/2).has_point(p):return
+	if id in Layout.TREE_IDS and not R.LIMIT.has_point(p):return
 	if id==5 or id==15:
 		var n=1 if id==5 else 3
 		var gap=0.286*w if n==1 else 0.19*w
 		var pier=(w-gap*n)/(n+1)
 		for j in n+1: blocks.append(Rect2(x-w*0.5+j*(pier+gap)-5,y-22,pier+10,26))
 	elif building:
-		var footprint_height={0:261.,2:262.}.get(id,height)
-		var depth=clampf(footprint_height*0.45,35,150)
+		var depth=Layout.lot_depth(id,w,height)
 		var wide=w*0.94
 		if id in [0,8,18,12,14,2]:
 			blocks.append(Rect2(x-w*0.48,y-depth,w*0.96,depth*0.79))
@@ -205,8 +206,8 @@ func put(id:int,x:float,y:float,w:float,site=false):
 	elif id==76:
 		blocks.append(Rect2(x-w/2,y-height,w,height))
 	elif id!=53:
-		var wide=16.0 if id in [30,32,50,58,59,84,85,86,87,92] else w*0.76
-		var depth=14. if id in [84,85,86,87,92] else clampf(height*0.24,10,32)
+		var wide=16.0 if id in Layout.TREE_IDS or id in [50,58,59,92] else w*0.76
+		var depth=14. if id in Layout.TREE_IDS or id==92 else clampf(height*0.24,10,32)
 		blocks.append(Rect2(x-wide/2-3,y-depth,wide+6,depth+3))
 	for j in range(previous_count,blocks.size()):owners.append([id,x,y])
 func cell(p:Vector2) -> Vector2i:
@@ -532,7 +533,7 @@ func click(p:Vector2):
 		var d=R.SITES[i]
 		var s=site_sprites[d[0]]
 		if s.modulate.a<0.6:continue
-		if w.distance_to(s.position-Vector2(0,18))<34 or s.is_pixel_opaque(s.to_local(w)):
+		if Front.hit(s,w):
 			navigate(s.position+Vector2(0,24),d[5],true)
 			return
 	navigate(w)
@@ -599,7 +600,7 @@ func _process(dt):
 			if absf(spr.position.x-player.position.x)>600:continue
 			var hide_me=player.position.y<spr.position.y and o[1].has_point(player.position-Vector2(0,25))
 			if hide_me and o[2] in [5,15]:
-				hide_me=spr.is_pixel_opaque(spr.to_local(player.position-Vector2(0,32)))
+				hide_me=Front.opaque_at(spr,player.position-Vector2(0,32))
 			spr.modulate.a=move_toward(spr.modulate.a,0.29 if hide_me else 1.0,dt*6.0)
 	else:rooms[room_id()].update_view(clock,player,dt)
 	atmosphere.update(dt)

@@ -19,11 +19,32 @@ func run():
 	g.daily.update()
 	g.set_process(false)
 	roads()
+	verges()
 	water()
 	life()
 	controls()
 	print("CITY roads=",g.Roads.LANES.size()," actors=",g.life.actors.size()," harvests=",g.life.harvests," delivered=",g.life.deliveries," sold=",g.life.sold," checks=",checks," errors=",errors)
 	g.finish(errors)
+
+func verges():
+	for i in g.blocks.size():
+		var owner=g.owners[i]
+		if owner[0] not in g.Layout.TREE_IDS:continue
+		var p=Vector2(owner[1],owner[2])
+		check(g.R.LIMIT.has_point(p) and g.Roads.clearance(p)>=g.Layout.VERGE,"trunk on street "+str(p))
+		var gap=INF
+		for j in g.blocks.size():
+			if i==j:continue
+			var b=g.blocks[j]
+			gap=minf(gap,p.distance_to(p.clamp(b.position,b.end)))
+		check(gap>=g.Layout.PASSAGE,"confined passage "+str(p))
+	# Walk through the former trunks as well as testing the road centre lines.
+	var reopened=[[2785,1306],[2823,1615],[2750,1675],[2082,1548],[1998,1564],
+		[1512,1711],[1568,1715],[1874,1697],[2357,2230],[2720,2252],[2982,1812],
+		[156,1494],[392,1791],[1356,1181],[1435,1942],[1929,901],[2667,527],[2947,1350],[2982,728]]
+	for xy in reopened:
+		var dest=g.cell(Vector2(xy[0],xy[1]))
+		check(g.open_cell(dest) and not g.grid.get_point_path(g.cell(g.R.START),dest).is_empty(),"former tree blocked "+str(xy))
 
 func roads():
 	for idx in g.Roads.LANES.size():

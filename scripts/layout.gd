@@ -1,6 +1,18 @@
 extends RefCounted
 const R=preload("res://scripts/rome.gd")
 const Roads=preload("res://scripts/streets.gd")
+# Ground plans are measured in world units. Changing art or door height never
+# moves a wall into a street. House plots vary with the allotted frontage.
+const SITE_DEPTH={
+	0:117.45,1:119.32,2:117.90,3:93.83,4:90.10,6:58.59,7:69.80,8:89.19,
+	9:115.98,10:100.54,11:115.81,12:102.85,13:51.33,14:98.60,16:119.77,
+	17:75.37,18:93.69,19:97.42,20:97.24,21:68.31,22:71.80,23:71.57,
+	24:73.21,25:66.55,26:77.89,29:71.18,36:48.81,37:64.96,38:55.09,
+	39:39.87,40:80.44,41:63.96,45:97.94}
+const HOUSE_DEPTH={27:.329,28:.28,42:.327,43:.302,44:.295}
+static func lot_depth(id,w,h):
+	if id in SITE_DEPTH:return SITE_DEPTH[id]
+	return clampf(w*HOUSE_DEPTH[id] if id in HOUSE_DEPTH else h*.45,35,150)
 const DISTRICT_HOUSES=[
 [27,201,898,153],[44,201,726,159],[28,201,1192,154],[43,213,1565,164],
 [42,216,1770,190],[28,285,2014,199],[44,264,2226,195],[27,595,2232,142],
@@ -36,34 +48,18 @@ const FURNITURE=[
 [34,794,506,86],[81,1608,891,109],[79,2669,2113,76],
 [79,686,1601,59],[79,237,1448,77],[51,2517,2118,48],
 [15,3298,1985,482],[15,3726,1985,482],[76,2929,2110,68],[76,3075,2110,68]]
-# Anchor points, not a grid. One tall silhouette, a companion crown and a loose
-# low drift give each garden an edge without taking away the footpath.
+# Trees live in open plots. Keep a full walking lane beside their trunks,
+# including the approach from an alley or a courtyard, not just the main road.
+const TREE_IDS=[30,32,84,85,86,87]
+const VERGE=32.
+const PASSAGE=36.
 const GARDENS=[
-	# Pine shade on the Via Sacra, an olive near the animal keepers.
-	[86,2282,1322,124],[84,2785,1306,33],[85,2867,1282,98],
-	[85,2339,1520,105],[86,2876,1595,139],[84,2823,1615,24],
-	[85,2371,1652,110],[84,2750,1675,34],[86,2405,1859,141],
-	[84,2082,1548,31],[85,1998,1564,105],[30,2204,1579,107],
-	# Hill gardens, a short formal line only at the palace.
-	[84,1512,1711,33],[84,1568,1715,29],[85,1687,1698,96],
-	[84,2003,1704,32],[87,2075,1707,70],[85,1874,1697,94],
-	[30,1482,2214,133],[86,2290,2242,128],[85,2251,1924,84],
-	[84,2357,2230,26],[85,2464,2242,91],[86,2720,2252,112],[32,2855,2222,80],
-	[86,2982,1812,124],[85,3078,1845,103],[84,3109,1796,28],
-	# West bank gardens.
-	[84,177,476,32],[85,444,477,86],[30,386,697,112],[84,413,783,26],
-	[85,401,823,90],[86,155,873,113],[85,159,1113,76],[84,374,1205,27],
-	[86,444,1396,124],[84,392,1464,29],[85,156,1494,77],[84,384,1576,29],
-	[85,401,1691,87],[86,392,1791,107],[84,154,2088,36],[85,342,2110,115],
-	[87,156,2283,79],[32,284,2299,78],[85,752,2097,116],[84,819,2128,33],
-	# Field of Mars, theatres, market shade.
-	[85,762,360,97],[84,1081,365,34],[84,747,873,26],[86,699,1038,121],
-	[85,801,1035,82],[30,1327,1106,97],[84,1356,1181,27],[85,832,1538,100],
-	[84,921,1534,27],[86,1184,1967,109],[85,1435,1942,95],
-	[87,1492,545,75],[84,1616,552,32],[85,1827,559,91],[84,1929,901,31],
-	[86,2156,888,118],[32,2226,866,92],[85,2291,524,102],
-	[86,2667,527,117],[84,2694,565,25],[85,2802,554,87],[84,2816,465,30],
-	[85,2947,1350,78],[84,2982,728,27],[87,2916,877,64]]
+	# Banks of the Tiber, with the bridge landings left open.
+	[30,386,697,112],[85,401,1691,87],[84,154,2088,36],[85,342,2110,115],
+	[87,156,2283,79],[32,284,2299,78],[85,801,1035,82],
+	# The palace lawn, the upper markets and the aqueduct hillside.
+	[84,2003,1704,32],[86,2156,888,118],[32,2226,866,92],
+	[84,2694,565,25],[85,3078,1845,103]]
 const STREETWARE=[
 	[93,2253,1345,36],[95,2792,1483,41],[93,2385,1534,42],
 	[93,2542,1708,46],[95,2769,1718,34],[93,1375,1175,40],[95,281,928,38],
@@ -88,7 +84,9 @@ static func clear(g,p,wide,depth):
 	return true
 static func plants(g,id,x,y,w,rng):
 	var p=Vector2(x,y)
-	if not clear(g,p,20,26 if id in [30,32] else 14):return
+	if Roads.clearance(p)<VERGE or not clear(g,p,20,26 if id in [30,32] else 14):return
+	for rect in g.blocks:
+		if p.distance_to(p.clamp(rect.position,rect.end))<PASSAGE:return
 	for d in R.SITES:
 		if absf(p.x-d[1])<w*.43+22 and p.y>d[2] and p.y-d[2]<w+46:return
 	g.put(id,x,y,w)

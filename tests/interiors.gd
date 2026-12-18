@@ -47,6 +47,24 @@ func place(p):
 func click(o):
 	g.click(g.world_to_screen(o.area.get_center()))
 	travel()
+func layout(r):
+	for i in r.blocks.size():
+		for j in i:
+			if r.blocks[i].intersects(r.blocks[j]):
+				verify(false,"overlapping furniture "+str([r.id,r.blocks[i],r.blocks[j]]))
+	for p in r.guest_seats:
+		verify(r.people.any(func(a):return a.seated and a.position.is_equal_approx(p+Vector2(0,5))),"unoccupied guest bench "+str(p))
+	for o in r.props:
+		var table=o.act=="meal" and o.k!=6
+		if table or o.k in [19,50] and o.p.x!=720:
+			verify(r.props.any(func(b):return b.act=="sit" and b.p.distance_to(o.p)<=70) or r.guest_seats.any(func(p):return p.distance_to(o.p)<=70),"no seat near "+o.name+" "+str(o.p))
+		if r.id==7 and o.act=="sit":
+			verify(r.props.any(func(t):return t.act=="meal" and t.p.distance_to(o.p)<=70),"isolated tavern seat "+str(o.p))
+	if r.id in [7,8]:
+		for y in range(400,820,8):
+			for x in [671,720,769]:
+				verify(r.is_free(Vector2(x,y)),"obstructed atrium "+str([r.id,x,y]))
+
 func run():
 	change_scene_to_file("res://scenes/city.tscn")
 	await scene_changed
@@ -56,6 +74,7 @@ func run():
 	g.sky.settle()
 	g.daily.update()
 	g.set_process(false)
+	for r in g.rooms:layout(r)
 	verify(g.activities.street_animals.size()>=4,"street pets")
 	for o in g.activities.street_props:
 		place(o.at)

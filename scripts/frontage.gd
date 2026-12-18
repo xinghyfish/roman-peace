@@ -1,30 +1,33 @@
 extends RefCounted
 const FRONT=preload("res://scripts/frontage.gdshader")
-# Measured on the source sprites. Top and foot are INSIDE the narrowest
-# street-level opening, excluding trim, arch crowns, thresholds and stairs.
-# Fields: top, foot, broad entrance width, arc displacement at the sides,
-# horizontal centre. The rear court of the Vestals has its own second doorway.
+# The cornice, doorway, ornaments and roof are rendered with the same
+# isotropic texel scale. Only plain stone / joinery may gain extra courses.
+# Source pixels: clear top and sill, doorway centre, optional [joint, sample depth].
+# For a row of arches, use the lowest clear opening. Recessed wall niches
+# and the back wall of the Vestals' courtyard have no street threshold.
 const ARCHES={
-	0:[808,1004,154,0,742],1:[229,288,39,0,195],2:[622,773,127,0,940],
-	3:[224,298,42,0,219],4:[217,314,70,0,190],5:[182,322,92,0,0],
-	6:[216,281,36,0,161],7:[213,276,53,0,278],8:[260,302,31,-47,252],
-	9:[259,288,26,29,256],11:[253,306,32,0,261],12:[265,317,40,0,241],
-	13:[141,217,53,0,221],14:[243,323,43,0,239],16:[264,288,58,0,266],
-	17:[232,273,48,0,248],18:[263,306,26,0,245],19:[222,292,32,0,213],
-	20:[207,251,23,0,252],21:[204,278,29,0,162],22:[177,253,34,0,132],
-	23:[162,271,95,0,281],24:[242,303,33,0,251],27:[260,311,57,0,252],
-	28:[194,286,62,0,249],29:[233,292,60,0,252],36:[163,219,37,0,233],
-	37:[183,257,38,0,206],38:[202,282,34,0,0],41:[186,250,30,0,247],
-	42:[278,312,36,0,143],43:[218,297,56,0,170],44:[217,293,51,0,247],
-	45:[193,293,60,0,155]
+	0:[808,1004,742,908,47],1:[353,539,287],2:[622,773,940,703,24],
+	3:[307,558,289],4:[217,314,190,236,5],5:[182,322,0,252,6],
+	6:[325,524,237,345,8],7:[312,429,399,361,24],8:[319,438,380,354,22],
+	9:[330,447,360,358,8],11:[312,465,377],12:[265,465,345],
+	13:[187,411,306,258,16],14:[243,323,239,252,6],
+	16:[340,474,410,367,5],17:[265,486,327],18:[355,493,343,365,5],
+	19:[256,483,290],20:[239,401,379],21:[295,569,282],
+	22:[247,558,274],23:[162,271,281,179,7],24:[375,548,355],
+	27:[391,558,287,440,9],28:[261,466,376,310,11],29:[311,439,375,332,6],
+	36:[221,467,282],37:[251,490,268],38:[287,446,367,325,20],
+	41:[265,509,291],42:[360,496,284,409,7],43:[358,542,240,383,9],
+	44:[309,530,272,370,18],45:[339,558,282]
 }
+const REBUILT=[1,3,6,7,8,9,11,12,13,16,17,18,19,20,21,22,24,27,28,29,36,37,38,41,42,43,44,45]
 const APERTURE=70.
-const WIDE={0:1.12,2:1.,8:1.04,6:1.17,19:1.04,21:1.12,22:1.14,29:1.05,36:1.12}
+const WIDTH={0:1.12,1:.92,6:1.22,7:1.05,8:1.04,13:1.05,19:.97,21:1.06,22:1.04,24:1.17,29:1.10,36:1.08,45:.94}
+const MIN_WIDTH={27:188.,28:177.,42:195.,43:168.,44:154.}
 static func source(id,w):
-	# Use a one-front residence instead of a whole multi-shop block on narrow plots.
-	if id in [27,42] and w<179:return 28 if id==27 else 44
-	if id in [43,44] and w<115:return 45
+	# The swallow is the player's own house sign. Narrow lots have vine fronts.
+	if id in [27,28,42] and w<155:return 44
 	return id
+
 static func fit(s,kind,w,records):
 	if kind==15:
 		for i in 3:records.append([s,kind,s.scale.y*144.,i])
@@ -33,27 +36,47 @@ static func fit(s,kind,w,records):
 	var spec=ARCHES[kind]
 	var tw=float(s.texture.get_width())
 	var th=float(s.texture.get_height())
-	var sx=maxf(142. if kind in [27,28,42,43,44,45] else 0.,w*WIDE.get(kind,1.))/tw
-	var top=float(spec[0])
-	var foot=float(spec[1])
 	var need=APERTURE+(6 if kind in [0,2,5,7,8,9,11,16,18,20] else 0)
-	var extra=maxf(0.,need/sx-(foot-top))
-	var back=maxf(0.,APERTURE/sx-29.) if kind==24 else 0.
-	var h=(th+extra+back)*sx
-	s.scale=Vector2(sx,h/th)
-	var shader=ShaderMaterial.new()
-	shader.shader=FRONT
-	shader.set_shader_parameter("strip",Vector4(top,foot,extra,spec[3]))
-	var center=spec[4]/tw if spec[4]>0 else .5
-	var old_width=spec[2]*.5/tw
-	var new_width=maxf(old_width,19./(tw*sx)) if spec[4]>0 else old_width
-	new_width=minf(new_width,old_width*2.15)
-	shader.set_shader_parameter("portal",Vector4(center,old_width,new_width,3.7 if kind in [2,9] else 2.7))
-	shader.set_shader_parameter("rear",Vector2(104,133))
-	shader.set_shader_parameter("rear_extra",back)
-	s.material=shader
-	var clear=(foot-top+extra)*sx
-	records.append([s,kind,clear,0])
-	if kind==24:records.append([s,kind,(29.+back)*sx,1])
-	s.set_meta("headroom",clear)
-	s.set_meta("entrance",Vector2((center-.5)*tw*sx,-(th-foot)*sx))
+	var opening=float(spec[1]-spec[0])
+	var span=maxf(MIN_WIDTH.get(kind,0.),w*WIDTH.get(kind,1.))
+	# Small adjustments fit within the eaves. Wider changes would crowd neighbours.
+	var sx=clampf(need/opening,span/tw,span*1.052/tw)
+	var extra=maxf(0.,need/sx-opening)
+	var center=float(spec[2]) if spec[2]>0 else tw*.5
+	if extra>.001:
+		assert(spec.size()==5 and spec[3]>=spec[0] and spec[3]+spec[4]<=spec[1])
+		var material=ShaderMaterial.new()
+		material.shader=FRONT
+		var half=extra/(2.*ceilf(extra/(2.*spec[4])))
+		material.set_shader_parameter("course",Vector3(spec[3],extra,half))
+		s.material=material
+		s.set_meta("course",Vector3(spec[3],extra,half))
+	s.scale=Vector2(sx,(th+extra)*sx/th)
+	s.offset.x=tw*.5-center
+	s.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var clearance=(opening+extra)*sx
+	records.append([s,kind,clearance,0])
+	s.set_meta("headroom",clearance)
+	s.set_meta("entrance",Vector2(0,-(th-spec[1])*sx))
+
+# Sprite2D reports opacity before the shader. Map the visible joint back
+# to its source row for both click detection and player occlusion.
+static func opaque_at(s,world):
+	var point=s.to_local(world)
+	if s.has_meta("course"):
+		var c:Vector3=s.get_meta("course")
+		var h=float(s.texture.get_height())
+		var y=(point.y+h)*(h+c.y)/h
+		var d=y-c.x
+		if d>=c.y:y-=c.y
+		elif d>0.:y=c.x+c.z-absf(fposmod(d,2.*c.z)-c.z)
+		point.y=y-h
+	return s.is_pixel_opaque(point)
+
+static func hit(s,world):
+	if world.distance_to(s.position-Vector2(0,18))<34:return true
+	# Open archways show the paving behind the entrance.
+	if s.has_meta("headroom"):
+		var up=s.get_meta("headroom")
+		if Rect2(-18,-up,36,up).has_point(world-s.position-s.get_meta("entrance")):return true
+	return opaque_at(s,world)

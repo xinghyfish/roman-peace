@@ -1,0 +1,48 @@
+01|大都会艺术博物馆|安敦尼王朝（138—193）|王位继承与收养关系|https://www.metmuseum.org/essays/the-antonine-dynasty-138-193
+02|弗龙托书信集|卷一附录年表|145 年的执政官、婚姻与维鲁斯成年礼|https://en.wikisource.org/wiki/The_Correspondence_of_Marcus_Cornelius_Fronto/Volume_1/Chronological_Table
+03|斗兽场考古公园|斗兽场看台与上层露台|观众的席次和社会身份|https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-belvedere-terrace/
+04|斗兽场考古公园|升降台与活板门|动物、道具和竞技场下的机械|https://colosseo.it/en/opere/elevators-and-platforms-or-the-machinery-behind-the-show/
+05|斗兽场考古公园|提图斯凯旋门|浮雕中的凯旋队列与七枝灯台|https://colosseo.it/en/marvels/arch-of-titus/
+06|斗兽场考古公园|维纳斯与罗马神庙|两间内殿的朝向与完工年代|https://colosseo.it/en/marvels/temple-of-venus-and-roma/
+07|斗兽场考古公园|尤利亚元老院|两翼台阶、席位和立面材料|https://colosseo.it/en/marvels/curia-iulia/
+08|普拉特纳与阿什比|《古罗马地志辞典》尤利亚巴西利卡|广场南侧的审判厅|https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP%2A/Basilica_Julia.html
+09|普拉特纳与阿什比|《古罗马地志辞典》演讲台|舰艏与讲坛名称|https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP%2A/Rostra.html
+10|斗兽场考古公园|维斯塔神庙与女祭司之家|圣火、二层柱廊、庭院水池与炉灶|https://colosseo.it/en/marvels/temple-of-vesta-and-vestal-house-atrium-vestae/
+11|普拉特纳与阿什比|《古罗马地志辞典》朱图尔娜泉|双子饮马传说与池内雕像|https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP%2A/Lacus_Juturnae.html
+12|斗兽场考古公园|安敦宁与福斯蒂娜神庙|161 年增刻的献辞与侧面饰带|https://colosseo.it/en/marvels/temple-of-antoninus-and-faustina/
+13|罗马百科全书|萨图尔努斯神庙|高台与国库|https://penelope.uchicago.edu/encyclopaedia_romana/romanforum/saturn.html
+14|罗马市旅游局|卡比托利欧山的朱庇特神庙|三神合祀|https://turismoroma.it/en/places/temple-capitoline-jupiter
+15|罗马市旅游局|国家档案馆与铭文长廊|青铜文书与山坡建筑|https://turismoroma.it/en/node/1136
+16|和平祭坛博物馆|外墙下层浮雕|莨苕卷草、天鹅与细小动物|https://www.arapacis.it/en/node/116928
+17|罗马市旅游局|蒙特奇托里奥方尖碑|埃及来源与投影用途的推测|https://www.turismoroma.it/en/node/1003
+18|罗马市旅游局|奥古斯都陵墓|战神广场上的圆形陵墓|https://turismoroma.it/en/places/mausoleum-augustus
+19|罗马市旅游局|万神殿|圆厅比例、顶孔与门廊|https://www.turismoroma.it/en/places/pantheon
+20|普拉特纳与阿什比|《古罗马地志辞典》庞培剧场|石造看台与胜利的维纳斯|https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP%2A/Theatrum_Pompei.html
+21|罗马市旅游局|马塞卢斯剧场|剧场命名与外墙拱廊|https://www.turismoroma.it/en/places/theatre-marcellus
+22|罗马市旅游局|屋大维娅柱廊|围合空间、图书馆和公共活动|https://turismoroma.it/en/places/portico-octavia
+23|罗马市旅游局|哈德良陵墓|台伯河右岸的皇室墓葬|https://www.turismoroma.it/en/node/1071
+24|罗马市旅游局|盖乌斯·塞斯提乌斯金字塔|墓主身份与埃及式外形|https://www.turismoroma.it/en/node/1070
+25|罗马市旅游局|胜利者赫拉克勒斯神庙|牛市广场的圆形大理石神庙|https://www.turismoroma.it/en/node/1121/1000
+26|罗马市旅游局|波图努斯神庙|正面台阶、爱奥尼柱与倚柱|https://www.turismoroma.it/en/places/temple-portunus
+27|罗马市旅游局|大竞技场|两山之间的赛道与车赛|https://turismoroma.it/en/places/circus-maximus
+28|斗兽场考古公园|帕拉蒂尼山居住史|弗拉维皇宫、接见厅与八角形水池|https://colosseo.it/en/itineraries/palatium-living-on-the-palatine-from-the-foundation-of-rome-to-the-modern-age/
+29|帝国广场博物馆|奥古斯都广场展区|复仇者玛尔斯神庙与白色石材|https://www.mercatiditraiano.it/en/collezioni/percorsi_per_sale/sezione_del_foro_di_augusto
+30|罗马市旅游局|图拉真广场的乌尔皮亚巴西利卡|五道纵向空间与柱列|https://turismoroma.it/en/places/basilica-ulpia-trajans-forum
+31|罗马市旅游局|图拉真纪功柱|落成年代与达契亚战争浮雕|https://www.turismoroma.it/en/node/1021
+32|帝国广场博物馆|图拉真市场考古区|坡地、大半圆与分层结构|https://mercatiditraiano.it/en/sede/area_archeologica/mercati_di_traiano
+33|罗马市旅游局|图拉真浴场大半圆厅与地下廊道|109 年启用的浴场与奥皮乌斯山|https://turismoroma.it/en/news/restoration-and-enhancement-works-large-exedra-and-underground-gallery-baths-trajan-oppio-hill
+34|阿庇亚古道考古公园|克劳狄、马尔基亚与新阿尼奥水道|连续拱券与凝灰岩结构|https://www.parcoarcheologicoappiaantica.it/luoghi/acquedotti-claudio-marcio-e-novus/
+35|弗龙提努斯|《罗马水道》第一卷|古代水务官记述的水源与输水路线|https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/1%2A.html
+36|奥古斯都罗马数字地图|水道、供水与人口密度|不同年代供水数字的适用范围|https://www.digitalaugustanrome.org/records/aqueducts-water-supply-and-population-density/
+37|罗马市旅游局|大排水沟|支沟、拱顶与台伯河出口|https://www.turismoroma.it/en/node/1029
+38|斗兽场考古公园|尼禄的第一座宫殿|以建筑为背景的水景和宁芙泉|https://colosseo.it/en/marvels/the-domus-transitoria-neros-first-palace/
+39|史密斯主编|《希腊罗马古物辞典》园圃条|花木与菜蔬分区的文献考释|https://penelope.uchicago.edu/Thayer/E/Roman/Texts/secondary/SMIGRA%2A/Hortus.html
+40|奥斯蒂亚考古公园|所谓的肉市与鱼贩店铺|市集建筑定名仍有争议|https://ostiaantica.cultura.gov.it/pannelli-didattici-e-mappe/il-quartiere-dei-mercati/cd-macellum-e-tabernae-dei-pescivendoli/
+41|奥斯蒂亚考古公园|狄安娜街热食店|柜台、清洗水池与厨房|https://ostiaantica.cultura.gov.it/en/educational-panels-and-maps/the-central-area-and-the-official-complexes/thermopolium-di-via-di-diana/
+42|庞贝考古公园|第五区热食店|柜台彩绘与出土容器|https://pompeiisites.org/en/press-releases/from-the-12th-august-the-thermopolium-of-regio-v-is-opening-to-the-public/
+43|大都会艺术博物馆|罗马住宅|中庭、集雨池与会客空间|https://www.metmuseum.org/pt/essays/roman-housing
+44|大都会艺术博物馆|博斯科特雷卡塞别墅的红地壁画|细长灯台与色面分隔|https://www.metmuseum.org/art/collection/search/250942
+45|伦敦博物馆|木质书写板，约公元 80—120 年|刻在蜡层上的文字|https://www.londonmuseum.org.uk/collections/v/object-523294/writing-tablet/
+46|奥斯蒂亚考古公园|海神浴场的镶嵌画|海马、海豚与海神的队列|https://ostiaantica.cultura.gov.it/en/educational-panels-and-maps/larea-a-servizio-del-fiume/terme-di-nettuno-i-mosaici/
+47|大都会艺术博物馆|以色列洛德出土的罗马镶嵌画|枝蔓、禽鸟与门槛的构图比较|https://www.metmuseum.org/es/perspectives/the-roman-mosaic-from-lod-israel
+48|世界气象组织|世界天气信息服务 · 罗马|1971—2000 年月均温、雨量与雨日数|https://worldweather.wmo.int/en/city.html?cityId=201

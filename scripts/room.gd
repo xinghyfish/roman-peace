@@ -11,6 +11,7 @@ var nav=AStarGrid2D.new()
 var props=[]
 var blocks=[]
 var people=[]
+var guest_seats=[]
 var pets=[]
 var floor_art
 var backdrop
@@ -53,6 +54,8 @@ func put(k,x,y,w,h,depth=18,action="",title="",words=""):
 	add_child(sp)
 	if depth>0:
 		var radius=w*.45+7
+		# Joined benches and counter sections meet at the seam.
+		if k in [0,2,6]:radius=w*.5
 		if k in [16,18,14,13,12,23]:radius=w*.29+6
 		blocks.append(Rect2(x-radius,y-depth-1,radius*2,depth+6))
 	floor_art.shadows.append([p,size])

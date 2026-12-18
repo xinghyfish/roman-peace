@@ -1,0 +1,3 @@
+output/*.html -diff linguist-generated=true
+output/pdf/*.pdf -diff linguist-generated=true
+plates/*.webp -diff

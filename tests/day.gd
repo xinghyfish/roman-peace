@@ -32,10 +32,26 @@ func profile():
 	for a in actors:tallest=maxf(tallest,a.high*165./160.+2.1)
 	var entrances={}
 	var min_gap=INF
+	var home_signs=0
 	for d in g.doors:
 		check(d[2]>=g.Front.APERTURE-.01 and d[2]>tallest+8.,"low door "+str(d.slice(1)))
 		min_gap=minf(min_gap,d[2])
 		entrances[d[0]]=true
+		var s=d[0]
+		if d[1]==45:home_signs+=1
+		if d[1] in g.Front.REBUILT:
+			check(s.texture.get_width()>=450 and s.texture.get_height()>=400,"source resolution "+str(d[1]))
+		if not s.has_meta("entrance"):continue
+		var course=s.get_meta("course",Vector3.ZERO)
+		var h=s.texture.get_height()
+		check(is_equal_approx(s.scale.x*(h+course.y),s.scale.y*h),"distorted surface "+str(d[1]))
+		if d[1] in [3,17,19,21,22,24,36,37,41,45]:
+			check(course.y==0 and is_equal_approx(s.scale.x,s.scale.y),"stretched pediment or courtyard "+str(d[1]))
+		if course.y>0:
+			var spec=g.Front.ARCHES[d[1]]
+			check(course.x>=spec[0] and course.x+course.z<=spec[1] and s.material!=null,"course outside opening")
+		check(g.Front.hit(s,s.position+s.get_meta("entrance")-Vector2(0,d[2]*.75)),"unresponsive entrance "+str(d[1]))
+	check(home_signs==1,"house sign belongs only to the player's home")
 	for o in g.objects:
 		if o[2] in [0,1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,27,28,29,36,37,38,41,42,43,44,45]:
 			check(entrances.has(o[0]),"unmeasured facade "+str(o[2]))
