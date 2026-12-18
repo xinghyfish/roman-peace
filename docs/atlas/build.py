@@ -51,7 +51,7 @@ def capture():
     output=log.read_text()
     ensure('ATLAS sites=' in output and 'ERROR:' not in output,'场景读取失败，请检查 '+str(log))
     data=load(WORK/'game.json')
-    names=['room'+i for i in data['rooms']]+['street'+str(i) for i in data['captures']]
+    names=['room'+i for i in data['rooms']]+['street'+str(i) for i in data['captures']]+data['moments']
     dest=HERE/'plates'
     dest.mkdir(exist_ok=True)
     for name in names:

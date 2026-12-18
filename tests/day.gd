@@ -109,7 +109,7 @@ func climate():
 		means.append(snappedf(wet/YEARS,.01))
 		check(absf(wet/YEARS-c.RAIN_DAYS[m-1])<.56,"monthly wet days "+str(m))
 		check(absf(mm/YEARS-c.RAIN_MM[m-1])<c.RAIN_MM[m-1]*.15,"monthly totals "+str(m))
-	check(types.size()==7,"all sky conditions")
+	check(types.size()==c.SKY.size(),"all sky conditions")
 	print("DAY wet days, Jan–Dec ",means)
 func controls():
 	var s=g.sky
@@ -127,14 +127,14 @@ func controls():
 		g.hud.queue_redraw()
 		await process_frame
 		await RenderingServer.frame_post_draw
-		check(g.panel.buttons.size()==20,"calendar buttons")
-		for j in 8:
-			mouse(Vector2(1072+j%4*123,560+j/4*84))
+		check(g.panel.buttons.size()==21,"calendar buttons")
+		for j in s.SKY.size()+1:
+			mouse(Vector2(1107+j%3*163,546+j/3*58))
 			check(s.manual==j-1,"choose forecast "+str(j-1))
 		mouse(Vector2(1473,414))
 		check(s.speed==4,"24x")
 		mouse(Vector2(1060,229))
-		check(s.month==3 and s.manual==6,"manual mode persists across months")
+		check(s.month==3 and s.manual==s.SNOW,"manual mode persists across months")
 		mouse(Vector2(1457,229))
 		mouse(Vector2(1076,562))
 		check(s.month==4 and s.manual==-1,"resume automatic weather")
@@ -147,9 +147,9 @@ func controls():
 	key(KEY_BRACKETLEFT)
 	check(not g.panel.open and s.minutes==675.,"one hour")
 	s.set_weather(-1)
-	for i in 8:
+	for i in s.SKY.size()+1:
 		key(KEY_Y)
-		check(s.manual==(i if i<7 else -1),"cycle "+str(i))
+		check(s.manual==(i if i<s.SKY.size() else -1),"cycle "+str(i))
 	s.pace(1)
 	key(KEY_EQUAL)
 	key(KEY_P)

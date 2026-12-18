@@ -94,6 +94,12 @@ func icon(k,p,r,c):
 		hud.draw_polyline([p+Vector2(-.44,-.03)*r,p+Vector2(-.66,-.55)*r,p+Vector2(-.12,-.58)*r],c,2.,true)
 		hud.diamond(p,r*.25,c)
 		return
+	if k==s.SNOW:
+		for j in 6:
+			var dir=Vector2.from_angle(j*PI/3.-PI*.5)
+			hud.line(p,p+dir*r,c,1.9)
+			for sign in [-1,1]:hud.line(p+dir*r*.55,p+dir.rotated(sign*.36)*r*.85,c,1.55)
+		return
 	if k<=1:
 		var z=p if k==0 else p+Vector2(-.28,-.29)*r
 		var d=r*.50 if k==0 else r*.37
@@ -128,7 +134,7 @@ func chip():
 	if g.water_view and g.current<0:return
 	var x=51.
 	var y=112.
-	var area=Rect2(18,89,385,45)
+	var area=Rect2(18,89,525 if s.depth>0 or s.weather==s.SNOW else 385,45)
 	hud.draw_polygon([area.position,Vector2(area.end.x,89),area.end,Vector2(18,134)],[Color("0a1523d4"),Color("0a152300"),Color("0a152300"),Color("0a1523c4")])
 	hud.key("T",x,y,CHIP.has_point(hud.pointer))
 	hud.shadow(s.time_text(),80,y+8,25,IVORY,hud.roman)
@@ -136,6 +142,8 @@ func chip():
 	hud.shadow(s.SKY[s.weather],197,y+7,20,IVORY)
 	hud.shadow(s.speed_text(),252,y+7,19,BLUE if s.speed!=1 else GOLD)
 	if s.manual>=0:hud.diamond(Vector2(306,y),4,BLUE)
+	if s.depth>0 or s.weather==s.SNOW:
+		hud.shadow("积雪 %.1f 厘米"%s.depth,322,y+7,19,Color("c8f2ff"))
 func button(r,t,mode,value,selected=false):
 	buttons.append([r,mode,value])
 	var focus=r.has_point(hud.pointer)
@@ -145,8 +153,8 @@ func button(r,t,mode,value,selected=false):
 	var x=r.get_center().x
 	var y=r.get_center().y
 	if mode=="weather":
-		icon(value,Vector2(x,y-12),16,fg if selected else (GOLD if value<3 else BLUE))
-		label(t,x,y+23,19,fg,true)
+		icon(value,Vector2(x-37,y),15,fg if selected else (GOLD if value<3 else BLUE))
+		label(t,x+16,y+7,20,fg,true)
 	else:label(t,x,y+7,20,fg,true)
 func draw():
 	buttons.clear()
@@ -185,12 +193,19 @@ func draw():
 	rule(l,463,480)
 	label("天空",l,505,24)
 	label(("随季节变化" if s.manual<0 else "手动保持")+"   ·   "+s.SKY[s.weather]+"   %d °C"%roundi(s.temp),1290,504,19,BLUE)
-	for j in 8:
-		button(Rect2(l+123*(j%4),530+84*(j/4),111,73),"自动" if j==0 else s.SKY[j-1],"weather",j-1,s.manual==j-1)
+	for j in s.SKY.size()+1:
+		button(Rect2(l+163*(j%3),522+58*(j/3),153,49),"自动" if j==0 else s.SKY[j-1],"weather",j-1,s.manual==j-1)
 	var caption="本月平均约 %.1f 个雨日"%s.RAIN_DAYS[s.month-1]
-	label(caption+"   ·   "+("家中集雨池" if g.room_id()==8 else "罗马"),l,725,19,DIM)
+	if s.depth>0. or s.weather==s.SNOW:
+		caption="积雪 %.1f 厘米    ·    "%s.depth+("正在降雪" if s.weather==s.SNOW else "回暖后逐渐融化")
+	else:caption+="   ·   "+("家中集雨池" if g.room_id()==8 else "罗马")
+	label(caption,l,725,19,DIM)
 	var report="晴雨会随日历变化，同一天的天气可以回看。"
-	if s.manual>=0:report="已固定天气，选择「自动」恢复当天的天气。"
+	if s.weather==s.SNOW:
+		if s.speed==0:report="计时已暂停。选一个流速，关掉面板看积雪。"
+		elif s.depth>=s.MAX_DEPTH:report="积雪已到最厚，落雪还会继续填平脚印。"
+		else:report="关掉面板，让时间流动，雪会慢慢积起来。"
+	elif s.manual>=0:report="已固定天气，选择「自动」恢复当天的天气。"
 	elif s.wet_day:report="今日预计 "+s.clock_text(s.start)+" 至 "+s.clock_text(s.stop)+" 有"+s.SKY[s.rain_type]+"。"
 	elif s.foggy:report="清早会有薄雾，日出后渐渐散去。"
 	label(report,l,761,19,IVORY)

@@ -315,9 +315,12 @@ func tick(dt):
 	stable.texture=g.Actor.HORSE[groom.pose if led else 0]
 	stable.scale=Vector2(74,55)/stable.texture.get_size()
 	stable.offset.y=-stable.texture.get_height()/2.
-	soil=clampf(soil+dt*(.043*g.water.rate.z-.042+.082*g.sky.rain),.07,1.)
+	soil=clampf(soil+dt*(.043*g.water.rate.z-.042+.082*g.sky.runoff()),.07,1.)
 	for i in 3:growth[i]=minf(1.,growth[i]+dt*(.004+.021*soil*minf(1.5,g.water.rate.z))*(.23+.77*g.sky.daylight))
 	for a in actors:
+		if g.social.busy(a):
+			a.advance(g.clock,dt,Vector2.ZERO)
+			continue
 		if g.daily.attend(a,dt):continue
 		var prev=a.position
 		# A selected speaker waits for the player to catch up.

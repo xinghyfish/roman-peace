@@ -48,6 +48,7 @@ used=set()
 def verify():
     if sorted(sites)!=sorted(indices):raise ValueError('地标条目有遗漏或重复')
     if sorted(rooms)!=sorted(room_ids):raise ValueError('室内条目有遗漏或重复')
+    if any(len(set(a['choices']))!=2 for a in people):raise ValueError('居民发言选项缺失')
     if len(refs)!=len(rows('sources')):raise ValueError('文献编号重复')
     for k,(_,_,_,url) in refs.items():
         if not url.startswith('https://') or ' ' in url:raise ValueError(f'无效文献地址 {k}')
@@ -254,7 +255,7 @@ def lives():
     pets=db['animals']
     rows=[]
     for kind,caption,story in [(0,'猫','去酒馆的餐厅找水碗，添水后等蜂蜜过来。它会先走到碗边，再低头喝水。双燕宅里的琥珀只在家里活动。'),
-       (1,'狗','斗兽场附近的小麦会跟着人走一段。再摸一次，它便停下。猫狗都有自己的活动范围，室外遇雨时也会寻找可躲避的屋檐。'),
+       (1,'狗','斗兽场附近的小麦会跟着人走一段。再摸一次，它便停下。猫狗都有自己的活动范围，遇到雨雪时，街上的猫狗会寻找屋檐。'),
        (2,'狮','努比亚狮住在西栏。可以靠近观察，等它转头。把长凳放在外围，是为了给想多看一会儿的人留个位置。'),
        (3,'豹','斑点豹沿东栏来回巡视。围栏把人的行走路线和动物的活动范围分开。两栏之间的空隙是玩家和引座员共用的通道。')]:
         group=[a for a in pets if a['kind']==kind]
@@ -262,6 +263,15 @@ def lives():
     add('animals','蜂蜜听见了水声','肆　/　城中人　·　03','<div class="bestiary">'+''.join(rows)+'</div>'+
         fig(img('docs/观兽通道.png','主角在围栏南面看狮与豹'),'观兽通道　/　方便停留与观察的虚构布置。古代竞技场地下机械另见资料。'+cite(4),'ribbon'),
         f'城里有 {len(pets)} 只动物。面对玩家靠近这件事，它们各有自己的反应。','animals')
+
+    boy=person('提图斯')
+    add('messages','在拱门下，替孩子捎句话','肆　/　城中人　·　04',
+        '<div class="pair">'+fig(plate('greeting','卢基乌斯向提图斯打招呼'),'卫兵先问　/　“小提图斯，今天也来等你爹？”')+fig(plate('response','提图斯停步回答'),'孩子回答　/　“我还得替他往上送一壶水！”')+'</div>'+
+        parts([('等他们说完','两个人必须在同一处相遇，中间有墙或柜台挡路就不会开口。看气泡下方的尖角，顺着它找到说话的人。交谈结束，孩子还要去泉边，卫兵也得接着巡街。'),
+               ('换你接一句','提图斯的父亲在看台上方拉遮阳篷。你可以抬头问“'+boy['choices'][0]+'”也可以笑着说“'+boy['choices'][1]+'”再听他讲讲妹妹的近路。')])+
+        fig(plate('choices','提图斯的两种回答和一条口信'),'数字键或鼠标直接选一句。用上下键选中后按回车也可以。按 E 告辞。','ribbon')+
+        note('捎一句话',f'这趟漫游里有 {db["errands"]} 条可代传的口信。答应提图斯，再找卢基乌斯，把卫兵的回话带给孩子。青色空心菱形标出可选的口信，城图上的标记指向收信人常去的地方。'),
+        f'街上和八处公共建筑里，{len(people)} 位居民各有两句可选的发言。人物之间的私事和对白均为游戏创作。','messages')
 
 def systems():
     bars=''
@@ -288,13 +298,20 @@ def systems():
     add('climate','雨会落在哪一个下午','伍　/　日常如何运转　·　03',
         '<div class="climate-caption">罗马　1971—2000　/　柱上为月降水量（毫米），下方为平均雨日（天）</div><div class="climate">'+season+'</div>'+
         '<div class="skylist">'+'　·　'.join(db['weather'])+'</div>'+
-        parts([('一年里的差别','把月平均雨日除以当月天数，得到抽中雨天的机会。七月的雨日少，十一月明显增多。某场雨从哪一刻开始、持续多久，另由游戏生成。'+cite(48)),('同一天里的差别','换到清晨，雾可能尚未散去。午间较热时，一些居民会休息得更久。太阳落下以后，城防队员、圣火看守、宫门卫士和水务测量员换上夜间路线。')])+
+        parts([('一年里的差别','用月平均雨日除以当月天数，估算有降水的机会。七月的雨日少，十一月明显增多。某场雨从哪一刻开始、持续多久，另由游戏生成。'+cite(48)),('同一天里的差别','换到清晨，雾可能尚未散去。午间较热时，一些居民会休息得更久。太阳落下以后，城防队员、圣火看守、宫门卫士和水务测量员换上夜间路线。')])+
         fig(img('docs/时辰与天气.png','游戏的时辰与天气面板'),'按 T 调整日期、速度与天气。默认现实一秒等于城里一分钟。','thinpic')+
         note('回拨时辰','同一次漫游中把日期调回去，自动预报可以重现。成交、采收和玩家互动会保留。退出游戏后，这次漫游才结束。现代气候数据只用来模拟季节差异。'),
-        '七类天气随季节轮换。季节影响降雨机会，光照、地面湿度和街上行人的去向各自响应。','weather')
-    sounds=[('sol','拨弦曲','合成的拨弦声让出高频，给脚步与鸟鸣留出位置。'),('fountain','街泉','接近街泉时，水量和距离共同决定它有多响。'),('hooves','蹄声','马车移动时才有连续蹄声，走近车道就能听清。'),('rain','雨幕','连续雨声里叠上分散的雨点，让耳朵听见轻重。'),('night','夜虫','几种音高与不同间隔的虫鸣让夜里仍有活动。'),('purr','猫的回应','靠近猫时，短促的声音把注意力拉回脚下。')]
+        '八类天气随季节轮换。季节影响降雨机会，光照、地面湿度和街上行人的去向各自响应。','weather')
+    add('snow','循着脚印走过圣道','伍　/　日常如何运转　·　04',
+        '<div class="pair">'+fig(plate('dusting','初雪落在圣道和屋瓦上'),'初雪　/　路缘先白，石板的花纹还清楚。')+fig(plate('covered','同一位置的厚雪和车道'),'积雪　/　瓦色渐淡，常走的路还依稀可辨。')+'</div>'+
+        fig(plate('winter_walk','脚印向西伸向提图斯拱门'),'向西步行　/　脚印一左一右，身后一串印子会慢慢被新雪填平。','ribbon')+
+        parts([('瓦上和树上','看屋顶最上面的一道白边。雪顺着瓦脊、檐口和树冠的轮廓堆积，门洞仍然通透。走到台伯河边，桥上留得住雪，河面仍露着水色。'),
+               ('雪化以后','雪停了，街面上还会留着积雪。天暖或下起雨来，融水进入水沟、菜畦和双燕宅的集雨池。留几步车辙，等一阵，再沿原路折返。')])+
+        note('现代参照',f'欧洲航天局记载，2018 年罗马迎来了六年来的第一场雪。{cite(49)}游戏让十二月至次年二月的降水有 {db["winter_chance"]*100:g}% 的机会转为雪。积雪每个游戏小时增加 {db["snow_rate"]*60:g} 厘米，最厚 {db["depth"]:g} 厘米。数值为游玩设定。'),
+        '按 T 选雪天，把流速拨到 12×，关掉面板。站在同一处看十来秒，再走几步。','snow')
+    sounds=[('sol','拨弦曲','合成的拨弦声让出高频，给脚步与鸟鸣留出位置。'),('fountain','街泉','接近街泉时，水量和距离共同决定它有多响。'),('hooves','蹄声','马车移动时才有连续蹄声，走近车道就能听清。'),('rain','雨幕','连续雨声里叠上分散的雨点，让耳朵听见轻重。'),('night','夜虫','虫鸣随夜色加深，降雪时渐渐安静下来。'),('purr','猫的回应','靠近猫时，短促的声音把注意力拉回脚下。')]
     tracks=''.join(f'<div class="track"><b>{num(n)}</b><strong>{title}</strong><span>{prose}</span><button type="button" data-audio="{inline("audio/"+key+".wav")}" aria-label="播放{title}">试听</button></div>' for n,(key,title,prose) in enumerate(sounds,1))
-    add('sounds','站着不动，也能听见城在走','伍　/　日常如何运转　·　04',
+    add('sounds','站着不动，也能听见城在走','伍　/　日常如何运转　·　05',
         fig(img('docs/双燕宅.png','双燕宅的夜间灯光'),'图版　/　1.3 夜间实景。灯火围着集雨池，街上的声音渐渐退远。','ribbon')+
         '<div class="tracks">'+tracks+'</div>'+note('声音设计','配乐和环境声由项目脚本合成。音色、调式和乐句属于当代游戏配乐。离线网页版可逐段试听这里的六份游戏音源。'),
         '试着在街泉附近等车经过，再把时辰拨到日落之后。每件东西都有自己的距离。','sounds')
@@ -322,8 +339,8 @@ def appendix():
             panels+=f'<section><h3>{link(r["site"])}<small>{"—".join(clock(v) for v in r["hours"])}</small></h3><div class="roster">' + ''.join(resident(a) for a in r['people'])+'</div></section>'
         add('names-'+str(n),'当班的人与来访的人','附录　/　居民名册　·　'+num(2+n//4),
             panels,'每组首位是室内主人。时间指居民在场的日常时段，散场后仍可能遇到值守或收拾场地的人。','room-names')
-    for first in range(0,len(refs),12):
-        keys=list(refs)[first:first+12]
+    for first in range(0,len(refs),10):
+        keys=list(refs)[first:first+10]
         items=''
         for n in keys:
             org,name,topic,url=refs[n]
@@ -331,7 +348,7 @@ def appendix():
             items+=f'''<a class="source" id="ref-{n}" href="{escape(url)}" target="_blank" rel="noopener noreferrer">
             <b>{num(n)}</b><div><strong>{escape(name)}</strong><span>{escape(topic)}</span></div>
             <div><span>{escape(org)}</span><small>{host}</small></div></a>'''
-        add('refs-'+str(first),'资料与延伸阅读','附录　/　出处　·　'+num(first//12+1),items,
+        add('refs-'+str(first),'资料与延伸阅读','附录　/　出处　·　'+num(first//10+1),items,
             '页内〔编号〕与这里对应，点条目可打开馆藏或原文。条目用中文说明查阅内容，题名作了简译。','sources')
     add('after','下一次，换条路走','卷末　/　ITINERA',f'''
         <div class="walks"><h3>往泉边去</h3>{route([15,78,25,80])}
@@ -344,7 +361,7 @@ def appendix():
         '三条短线索。沿途的每一个名字都能翻回那扇门。','after')
 def contents():
     links=[('morning','扉页','四月二十一日的清晨'),('map','全城','街巷与入口索引'),('group-1','壹','建筑原型与街面图版'),('interiors-1','贰','九处室内与陈设'),
-       ('repair','叁','从壁画、镶嵌画到游戏贴图'),('portrait','肆','城中人和身边的动物'),('water','伍','水、货物、时辰与声音'),
+       ('repair','叁','从壁画、镶嵌画到游戏贴图'),('portrait','肆','居民、动物与街头口信'),('water','伍','水、货物、时辰、雪与声音'),
        ('street-names','附录一','居民名册与当班时间'),('refs-0','附录二','资料与延伸阅读'),('after','卷末','三条散步路线')]
     numbers={a['id']:n for n,a in enumerate(chapters,1)}
     toc=''.join(f'<a href="#{key}"><em>{left}</em><span>{label}</span><i></i><b>{num(numbers[key])}</b></a>' for key,left,label in links)

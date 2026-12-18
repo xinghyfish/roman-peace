@@ -2,11 +2,126 @@
 
 一款可以慢慢逛的中文 2D 游戏。公元 145 年，你站在弗拉维圆形剧场前，脚下是圣道。向西穿过提图斯凯旋门，会走到罗马广场。若想先去看水，往北找图拉真浴场的蓝窗。
 
-[游戏设定集 · PDF](docs/atlas/output/pdf/罗马一日·设定集.pdf)　·　[离线阅读与原声试听](docs/atlas/output/罗马一日·设定集.html)　·　[设定集维护说明](docs/atlas/README.md)
+[快速开始](#快速开始)　·　[桌面部署](#桌面部署)　·　[游戏设定集 · PDF](docs/atlas/output/pdf/罗马一日·设定集.pdf)　·　[离线阅读与原声试听](docs/atlas/output/罗马一日·设定集.html)　·　[设定集维护说明](docs/atlas/README.md)
 
 设定集随游戏更新。点城图编号可查建筑的历史原型与美术取舍，也能翻到室内全景、人物名册、图案考据和城市运转笔记。网页版请先下载再打开，插图、检索和六段游戏音源均可离线使用。
 
 ![斗兽场谷地](docs/开场.png)
+
+## 快速开始
+
+[Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [操作说明](#开始漫游) · [常见问题](#常见问题)
+
+仓库包含 Godot 工程、图像、音频和设定集。**只想玩游戏，导入工程后按 F5 即可**。独立应用需要按下文自行导出。游戏采用 GDScript 和 Compatibility 渲染器，使用键盘与鼠标，运行时无需联网。
+
+1. 下载对应系统的 [Godot 4.8 stable 标准版](https://godotengine.org/download/archive/4.8-stable/)。运行游戏无需安装 .NET、Python 或 Node.js。
+2. 在 GitHub 选择 **Code → Download ZIP** 并完整解压。也可用 Git 获取项目。
+
+   ```sh
+   git clone https://github.com/xinghyfish/roman-peace.git
+   cd roman-peace
+   ```
+
+3. 打开 Godot 项目管理器，选择「导入」，选中仓库根目录的 [project.godot](project.godot)。等首次资源导入完成后，按 **F5** 运行主场景。
+4. 看到斗兽场前的圣道后，用 **WASD** 移动，靠近居民按 **E**，用 **1–3** 选择发言。按 **T** 可以调整时间和天气。退出游戏会重置本次漫游。
+
+## 桌面部署
+
+下列命令都从包含 `project.godot` 的目录执行。每个平台的第一段命令从源码启动游戏，关闭游戏后可继续在同一终端打包。请按实际安装位置修改 Godot 路径。
+
+**仅在导出独立应用时**，先在 Godot 的「编辑器 → 管理导出模板」中安装与编辑器版本匹配的官方模板。仓库已提供 [三个导出预设](export_presets.cfg)。也可从「项目 → 导出」选对应预设，点「导出项目」，取消勾选调试导出。macOS 需先完成下方的模板准备。
+
+| 系统 | 导出预设 | 默认架构 | 要一起保留的文件 |
+| --- | --- | --- | --- |
+| Windows | `Windows Desktop` | x86-64 | `roman-peace.exe`、`roman-peace.pck` 和同目录依赖 |
+| macOS | `macOS` | Apple Silicon 与 Intel 通用 | 完整的 `罗马一日.app` |
+| Linux | `Linux` | x86-64 | `roman-peace.x86_64`、`roman-peace.pck` 和同目录依赖 |
+
+### Windows
+
+解压标准版编辑器到一个固定目录。以下示例在 PowerShell 中使用随编辑器提供的 `_console.exe`，方便查看导入进度和报错。
+
+```powershell
+$Godot = 'C:\Tools\Godot\Godot_v4.8-stable_win64_console.exe'
+& $Godot --headless --path . --import
+& $Godot --path .
+```
+
+导出到 `.build\windows`，然后双击 `roman-peace.exe` 或运行下面的最后一行。
+
+```powershell
+New-Item -ItemType Directory -Force -Path '.build\windows' | Out-Null
+& $Godot --headless --path . --export-release 'Windows Desktop' '.build\windows\roman-peace.exe'
+Copy-Item -Path '.\docs\licenses\*.txt' -Destination '.\.build\windows'
+& '.\.build\windows\roman-peace.exe'
+```
+
+### macOS
+
+将标准版 `Godot.app` 放入「应用程序」，在终端运行以下命令。
+
+```sh
+GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
+"$GODOT" --headless --path . --import
+"$GODOT" --path .
+```
+
+现有 macOS 预设从 `.build/macos.zip` 读取发布模板。以下示例将官方 4.8 stable 模板复制到该位置，保留原压缩包，无需解压。若已经有对应版本的本地缓存，可跳过第一条 `cp` 命令。使用其他版本或自定义模板目录时，也可在导出预设里开启高级选项，清空「自定义模板 → 发布」以使用已安装的默认模板。
+
+```sh
+mkdir -p .build/macos
+cp "$HOME/Library/Application Support/Godot/export_templates/4.8.stable/macos.zip" .build/macos.zip
+"$GODOT" --headless --path . --export-release "macOS" ".build/macos/罗马一日.app"
+cp docs/licenses/*.txt .build/macos/
+open ".build/macos/罗马一日.app"
+```
+
+命令显式指定了输出目录。预设使用本地临时签名，适合本机测试。面向其他 Mac 分发时请参考 [Godot 的 macOS 签名和公证说明](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)。
+
+### Linux
+
+解压官方 Linux 编辑器，给可执行文件添加运行权限。下面假设 x86-64 版已放到 `$HOME/Tools/Godot`。如果系统已提供同版本的 `godot` 命令，也可以设置 `GODOT=godot` 并跳过第一条 `chmod`。
+
+```sh
+GODOT="$HOME/Tools/Godot/Godot_v4.8-stable_linux.x86_64"
+chmod +x "$GODOT"
+"$GODOT" --headless --path . --import
+"$GODOT" --path .
+```
+
+导出到 `.build/linux`。若从压缩包或其他文件系统复制后丢失执行权限，重新执行 `chmod`。
+
+```sh
+mkdir -p .build/linux
+"$GODOT" --headless --path . --export-release "Linux" .build/linux/roman-peace.x86_64
+cp docs/licenses/*.txt .build/linux/
+chmod +x .build/linux/roman-peace.x86_64
+./.build/linux/roman-peace.x86_64
+```
+
+**分发和验证**　请把对应平台的整个输出目录连同许可文件一起打包。目标电脑无需安装 Godot。1.5 已在 macOS 上从干净的源码副本导出以上三个平台的应用，并在 Apple Silicon Mac 上启动验证。Windows 和 Linux 已核对导出产物与资源包，尚未在对应系统实机运行。
+
+### 常见问题
+
+- **找不到工程或纹理缺失**　确认当前目录有 `project.godot`、`art` 和 `audio`。先执行所在平台的 `--import` 命令，等它结束后再运行或导出。Linux 下注意文件名大小写。
+- **导出提示模板缺失**　确认模板与正在调用的 Godot 版本一致。macOS 还要检查 `.build/macos.zip`。若提示找不到预设，请直接使用表格中的名称，保留 `Windows Desktop` 中间的空格。
+- **独立版提示找不到资源包**　将生成的 `.pck` 与可执行文件放回同一目录并保留原文件名。macOS 上直接打开完整的应用包。
+- **中文显示为方框**　游戏使用系统字体。Windows 可安装简体中文字体，macOS 默认使用苹方和宋体，Linux 可安装 Noto Sans CJK SC 和 Noto Serif CJK SC。装好后重启游戏。
+- **窗口无法打开**　游戏需要图形桌面和支持兼容渲染器的显卡驱动。请核对 [Godot 的系统要求](https://docs.godotengine.org/en/stable/about/system_requirements.html)。`--headless` 用于导入、打包和自动测试，游玩时请去掉该参数。
+
+更多参数见 [Godot 命令行说明](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html) 和 [项目导出文档](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html)。
+
+## 1.5　雪中人语
+
+开场先在斗兽场前等一会儿。晴天时，卫兵卢基乌斯会叫住跑腿的提图斯。等气泡移到孩子头上，点一下就能走过去和他说话。你可以问他哪位水手是他爹，也可以打赌他妹妹跑得更快。
+
+![提图斯和主角的对话选项](docs/atlas/plates/choices.webp)
+
+69 位居民各有两种专属回应。选项旁的小点表示这次漫游里已经说过这句话。遇到青色空心菱形，你还可以替人捎口信。答应提图斯后，去找卢基乌斯，再把卫兵的回答带给孩子。城图标出收信人常去的区域，走近时对方的名字也会变为青色。口信一共有六条，可以同时接下，也可以随时离开。重新启动游戏会重置本次漫游。
+
+![圣道上的雪和脚印](docs/atlas/plates/winter_walk.webp)
+
+按 **T** 选「雪天」，把流速调到 **12×** 并关闭面板。左上角能看到积雪深度。先看屋顶和路沿怎样变白，再沿圣道走一段，回头看脚印。雪大时，孩子和摊贩会去檐下避雪。按 **F** 回双燕宅，走到集雨池旁，能看见雪片从天井落下。等天转暖，檐下会有融水。
 
 ## 1.4　街巷与陈设
 
@@ -58,7 +173,7 @@
 
 ## 开始漫游
 
-在 Mac 上打开与项目并排的「罗马一日.app」即可游玩。开发时用 Godot 4.8 导入本目录的 project.godot，按 F5 运行。项目使用 GDScript 和兼容渲染器，运行时无需联网。
+首次运行请看[快速开始](#快速开始)。想给其他电脑打包，请看[桌面部署](#桌面部署)。
 
 | 操作 | 键盘 | 鼠标 |
 | --- | --- | --- |
@@ -69,7 +184,9 @@
 | 坐下、操作物件、招呼动物 | 走近按 E | 点击目标，会自动走近 |
 | 起身 | 移动、E 或 Esc | 点地面或右键 |
 | 在室内换区 | 直接走过去 | 点击顶部的区域名 |
-| 收起谈话 | E、空格、回车或 Esc | 点击画面 |
+| 选择发言 | 数字键 1–3，也可用 ↑ ↓ 或 W / S 选择后按回车 | 点击选项，点街上的气泡可走近说话人 |
+| 告辞 | E、空格或 Esc | 点「告辞」或按右键 |
+| 收起物件说明 | E、空格、回车或 Esc | 点击画面 |
 | 供排水路线 | R，街道与城图都能切换 | 点右上角水道 |
 | 前往分水池 | G，抵达后按 E 调节 | 打开水道后点前往分水池 |
 | 时辰与天气 | T 显示或关闭 | 点左上角时钟，拖动时间线 |
@@ -107,9 +224,13 @@
 
 ### 罗马的天气与作息
 
-七类天气包括晴朗、薄云、阴天、细雨、阵雨、雷雨和雾。逐月采用[世界气象组织世界天气信息服务的罗马气候资料](https://worldweather.wmo.int/en/city.html?cityId=201)中 1971–2000 年的平均高低温、降水量与雨日数。现代观测用来模拟罗马当地的季节差异，无法复原公元 145 年的逐日天气。
+八类天气包括晴朗、薄云、阴天、细雨、阵雨、雷雨、雾和雪天。逐月采用[世界气象组织世界天气信息服务的罗马气候资料](https://worldweather.wmo.int/en/city.html?cityId=201)中 1971–2000 年的平均高低温、降水量与雨日数。现代观测用来模拟罗马当地的季节差异，无法复原公元 145 年的逐日天气。
 
-自动模式每天的降雨概率为当月平均雨日数除以当月天数。雨日的降水量服从下限 1 毫米的偏态分布，以月总量除以平均雨日数为均值。一次降雨有起止时间，附近时段渐转阴云。雾、云量、雷雨概率和降雨时段是根据季节设定的游戏参数。雾更常出现在凉季清晨，盛夏的雷雨偏向午后。降雨影响排水、菜地湿度、集雨池和居民避雨，雨停后地面逐渐变干。
+自动模式每天的降水概率为当月平均雨日数除以当月天数。雨日的降水量服从下限 1 毫米的偏态分布，以月总量除以平均雨日数为均值。一次降雨有起止时间，附近时段渐转阴云。雾、云量、雷雨概率和降雨时段是根据季节设定的游戏参数。雾更常出现在凉季清晨，盛夏的雷雨偏向午后。降雨影响排水、菜地湿度、集雨池和居民避雨，雨停后地面逐渐变干。
+
+[欧洲航天局的卫星影像说明](https://www.esa.int/ESA_Multimedia/Images/2018/02/Snowbound_Italy)记录了罗马在 2018 年时隔六年又遇降雪。游戏在 12 月、1 月和 2 月的降水日中抽取约 0.8% 转为雪天，手动模式全年可选。持续降雪每个游戏小时积起 2.7 厘米，上限 8 厘米，之后新雪仍可盖住脚印和车辙。概率、气温修正和积雪速度都是游戏设定。
+
+暂停计时、直接调钟、查看城图或对话都不会增加雪深。睡觉时按实际跨过的时段结算雪深。天气切换后，原有积雪会保留，温度和雨水决定融化速度。融水影响排水、菜地和住宅的集雨池。
 
 日出日落根据罗马纬度和一年中的日期近似计算，以当地太阳时正午为基准，按儒略历规则置闰。居民的上工、午休、夜巡和归家安排为剧情设计。太阳落下后仍可进公共建筑，部分主人和访客会离开。市民回到岗位后会接着完成手上的工作。
 
@@ -129,7 +250,9 @@
 | scripts/rome.gd | 地标坐标、拉丁名、介绍和室内编号 |
 | scripts/layout.gd、ground.gd、streets.gd | 街道中心线、陈设、桥梁、庭院植物和铺装 |
 | scripts/frontage.gd、frontage.gdshader | 门洞测量、立面配准、砌缝补齐与点击检测 |
-| scripts/almanac.gd、sky_panel.gd | 季节、日历、天气预报与玩家控制 |
+| scripts/almanac.gd、sky_panel.gd | 季节、日历、天气预报、积雪与融水、玩家控制 |
+| scripts/flurry.gdshader、snowfield.gd、snow_ground.gdshader、frontage.gdshader | 批量飘雪、路网和河面遮罩、屋瓦与树冠挂雪、脚印车辙 |
+| scripts/conversation.gd、voices.gd、social.gd | 玩家选项、口信进度、居民相遇与气泡 |
 | scripts/daily.gd | 工时、午休、巡夜、避雨与室内访客 |
 | scripts/atmosphere.gd、daylight.gdshader、weather_floor.gd | 环境光、灯火、降雨、地面积水和投影 |
 | scripts/water.gd、water_fx.gd、water.gdshader、drainage.gd | 分水、取水、水面、喷泉、田沟及河口 |
@@ -150,7 +273,9 @@
 | docs/street_sounds.py | 流水与马车声合成，依赖 NumPy |
 | docs/soundtrack.py | 原创循环拨弦曲、鸟鸣与交互音效的合成脚本 |
 
-在项目根目录执行以下命令可运行回归测试。测试覆盖地标路线、碰撞、交谈、进出、静音与键盘接管。去掉 --headless 后，还会把实机截图写入本地 .build 目录。
+## 回归测试与实机录制
+
+以下命令以 macOS 为例，在项目根目录执行。Linux 可将 Godot 可执行文件路径替换为 `"$GODOT"`，Windows PowerShell 可改为 `& $Godot`。设定集校验另需 Python 3。测试覆盖地标路线、碰撞、交谈、进出、静音与键盘接管。去掉 --headless 后，还会把实机截图写入本地 .build 目录。
 
 ```sh
 mkdir -p .build
@@ -160,6 +285,7 @@ python3 docs/atlas/build.py --check
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/city_life.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/interiors.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/day.gd
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tests/winter.gd
 ```
 
 城市测试检查 25 条街段的通行宽度、树干与路缘及周边障碍的距离、19 处原树位的可达性、每一处工作点和入口、配水及河口响应、所有居民的步行动画与活动。测试以固定步长模拟 180 秒，每步核对田里、筐中、车上、摊位和已售出的菜量。另有一次断粮和补货检查。
@@ -168,12 +294,14 @@ python3 docs/atlas/build.py --check
 
 日历测试逐月抽取固定种子的 400 年天气，检查平均雨日和降水量。也会验证门洞尺寸、立面比例、入口点击、昼夜巡逻、室内开闭、运货中断和恢复、集雨与新宅的核账和睡眠。用窗口运行 tests/day.gd 会额外检查时辰面板的鼠标操作。
 
-录制演示时，tests/preview.gd 游览剧场和浴场，tests/life_preview.gd 从街泉走到分水池与车马集市，tests/rooms_preview.gd 演示看狮子、给猫添水、落座和烤面包。tests/day_preview.gd 从斗兽场的晴天开始，调快时间，走过夜雨中的圣道，回家核账睡觉。tests/renewal_preview.gd 从双子神庙前出发，经过女祭司之家、双燕宅和葡萄藤酒馆。
+冬季测试会逐个打开 69 位居民的对话，分别用键盘和鼠标作答，传递全部六条口信。还会检查八处公共室内的居民交谈、离场恢复、降雪季节、暂停、脚印、融水和过夜结算。窗口模式会额外检查气泡点击与文字宽度。
+
+录制演示时，tests/preview.gd 游览剧场和浴场，tests/life_preview.gd 从街泉走到分水池与车马集市，tests/rooms_preview.gd 演示看狮子、给猫添水、落座和烤面包。tests/day_preview.gd 从斗兽场的晴天开始，调快时间，走过夜雨中的圣道，回家核账睡觉。tests/renewal_preview.gd 从双子神庙前出发，经过女祭司之家、双燕宅和葡萄藤酒馆。tests/winter_preview.gd 从一段街谈开始，替孩子来回捎话，再看圣道和家中天井的雪。
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path . --write-movie .build/fronts.avi --fixed-fps 30 --script tests/renewal_preview.gd
+/Applications/Godot.app/Contents/MacOS/Godot --path . --write-movie .build/winter.avi --fixed-fps 30 --script tests/winter_preview.gd
 ```
 
-本机导出预设使用 Godot 4.8 官方发行包中的 macos.zip，缓存于 .build。若迁移到其他电脑，可在导出预设中清空自定义模板路径，改用编辑器安装的对应版本模板。中文界面优先使用本机的宋体和苹方。已在 Apple Silicon Mac 上运行。独立应用含本地临时签名，未经 Apple 公证。
+## 引擎许可
 
-引擎采用 [Godot 的 MIT 许可](https://godotengine.org/license/)。引擎与第三方许可见 docs/licenses 目录和应用包内的同名文件。
+引擎采用 [Godot 的 MIT 许可](https://godotengine.org/license/)。引擎与第三方许可见 [docs/licenses](docs/licenses)。

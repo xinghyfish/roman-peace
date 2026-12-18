@@ -67,9 +67,10 @@ func touch(g):
 		mode="idle"
 		timer=3.
 		var line="在你身边停下，晒起了太阳。" if g.sky.daylight>.55 and g.sky.cloud<.4 else "在你脚边卧了下来，轻轻打了个哈欠。"
-		if room==null and g.sky.rain>.15:line="甩了甩毛上的水，跑去檐下躲雨。"
+		if room==null and g.sky.weather==g.sky.SNOW:line="抖落背上的雪，跑到檐下去了。"
+		elif room==null and g.sky.rain>.15:line="甩了甩毛上的水，跑去檐下躲雨。"
 		g.tell(nickname+line)
-		if g.sky.rain>.15 and room==null:walk(g,shelter(g))
+		if room==null and (g.sky.rain>.15 or g.sky.weather==g.sky.SNOW):walk(g,shelter(g))
 	else:
 		follow=24.
 		mode="follow"
@@ -126,7 +127,7 @@ func tick(g,dt):
 			heading=1 if g.player.position.x>position.x else -1
 		timer=.32
 	elif mode=="idle" and walking.is_empty() and timer<=0:
-		if room==null and (g.sky.rain>.27 or g.sky.daylight<.16):
+		if room==null and (g.sky.rain>.27 or g.sky.weather==g.sky.SNOW or g.sky.daylight<.16):
 			var rest=shelter(g)
 			if position.distance_to(approach(g,rest))>9:walk(g,rest)
 			timer=2.

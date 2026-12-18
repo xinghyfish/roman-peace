@@ -6,11 +6,16 @@ const RAIN_MM=[66.9,73.3,57.8,80.5,52.8,34.,19.2,36.8,73.3,113.3,115.4,81.]
 const LOW=[3.1,3.5,5.2,7.5,11.6,15.3,18.,18.3,15.2,11.3,6.9,4.2]
 const HIGH=[11.9,13.,15.2,17.7,22.8,26.9,30.3,30.6,26.5,21.4,15.9,12.6]
 const LENGTH=[31,28,31,30,31,30,31,31,30,31,30,31]
-const SKY=["晴朗","薄云","阴天","细雨","阵雨","雷雨","雾"]
+const SNOW=7
+const SKY=["晴朗","薄云","阴天","细雨","阵雨","雷雨","雾","雪天"]
+# Depth in cm per simulated minute. A playable winter, not period observations.
+const MAX_DEPTH=8.
+const SNOW_RATE=.045
+const COLD_SPELL=.008
 const SPEEDS=[0.,1.,4.,12.,24.]
-const CLOUD=[0.,.32,.79,.86,.90,1.,.55]
-const PRECIP=[0.,0.,0.,.35,.72,1.,0.]
-const WIND=[.19,.47,.4,.28,.59,.95,.09]
+const CLOUD=[0.,.32,.79,.86,.90,1.,.55,.91]
+const PRECIP=[0.,0.,0.,.35,.72,1.,0.,0.]
+const WIND=[.19,.47,.4,.28,.59,.95,.09,.36]
 const LAT=41.9
 var year=145
 var month=4
@@ -27,6 +32,10 @@ var dusk=0.
 var sun_x=0.
 var cloud=0.
 var rain=0.
+var snow=0.
+var depth=0.
+var melt=0.
+var snowfall=0.
 var wind=0.
 var mist=0.
 var temp=0.
@@ -93,7 +102,13 @@ func set_weather(index):
 	manual=clampi(index,-1,SKY.size()-1)
 	refresh()
 func sleep_until_dawn():
-	change_day(1)
+	# Walk through the actual forecast in short intervals, even across midnight.
+	var left=1440.-minutes+420.
+	while left>.00001:
+		var step=minf(left,5.)
+		accumulate(step)
+		set_time(minutes+step)
+		left-=step
 	set_time(420.)
 func plan_day():
 	# Stable within a playthrough, even when the player rewinds the calendar.
@@ -116,6 +131,8 @@ func plan_day():
 	var at=rng.randf_range(11.,19.) if rain_type==5 and summer>.55 else rng.randf_range(0.,24.)
 	start=clampf(at-duration*.5,0.,24.-duration)
 	stop=start+duration
+	# Convert some winter precipitation events, without adding wet days.
+	if wet_day and month in [12,1,2] and rng.randf()<COLD_SPELL:rain_type=SNOW
 	foggy=not wet_day and rng.randf()<lerpf(.18,.018,summer)
 	clouds.clear()
 	var cover=rng.randf()
@@ -139,20 +156,38 @@ func refresh():
 	sun_x=clampf((12.-h)/(.5*(sunset-sunrise)),-1.,1.)
 	var i=month-1
 	temp=lerpf(LOW[i],HIGH[i],.5+.5*cos((h-14.5)*TAU/24.))+anomaly-CLOUD[weather]*daylight*2.
+	if weather==SNOW:temp=-.3-1.7*(1.-daylight)+minf(0.,anomaly*.35)
+func accumulate(elapsed):
+	melt=0.
+	if elapsed<=0.:return
+	if weather==SNOW:
+		snowfall+=elapsed*SNOW_RATE
+		depth=minf(MAX_DEPTH,depth+elapsed*SNOW_RATE)
+	elif depth>0.:
+		var rate=maxf(temp,0.)*(.0013+.0015*daylight)+.052*PRECIP[weather]
+		var lost=minf(depth,rate*elapsed)
+		depth-=lost
+		melt=clampf(lost/elapsed*8.,0.,.7)
+func runoff():
+	return minf(rain+melt,1.)
 func settle():
 	cloud=CLOUD[weather]
 	rain=PRECIP[weather]
+	snow=1. if weather==SNOW else 0.
 	wind=WIND[weather]
 	mist=1. if weather==6 else 0.
-	wetness=rain
+	wetness=runoff()
 func tick(dt,editing=false):
-	if speed>0 and not editing:set_time(minutes+dt*SPEEDS[speed])
+	var elapsed=0. if editing else dt*SPEEDS[speed]
+	accumulate(elapsed)
+	if elapsed>0.:set_time(minutes+elapsed)
 	var k=1.-exp(-dt*(4.5 if editing else 1.45))
 	cloud=lerpf(cloud,CLOUD[weather],k)
+	snow=lerpf(snow,1. if weather==SNOW else 0.,k)
 	rain=lerpf(rain,PRECIP[weather],k)
 	wind=lerpf(wind,WIND[weather],k)
 	mist=lerpf(mist,1. if weather==6 else 0.,k)
-	wetness=move_toward(wetness,rain,dt*(.31 if rain>wetness else .017))
+	wetness=move_toward(wetness,runoff(),dt*(.31 if runoff()>wetness else .017))
 func phase():
 	var h=minutes/60.
 	if h<sunrise-1. or h>sunset+1.:return "夜深"

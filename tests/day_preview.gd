@@ -61,7 +61,7 @@ func demo():
 	key(KEY_T)
 	await delay(.45)
 	tap(1208,416)
-	tap(1206,649)
+	tap(1433,604)
 	await delay(1.45)
 	mark(g.sky.manual==4 and g.sky.speed==1,"shower")
 	key(KEY_T)

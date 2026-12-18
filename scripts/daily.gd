@@ -63,6 +63,7 @@ func update():
 		else:
 			var shift=HOURS[i]
 			if h<shift[0] or h>=shift[1]:mode="home"
+			elif s.weather==s.SNOW and i in [1,2,3,8,11,14,16,19,22,25]:mode="snow"
 			elif s.weather in [3,4,5] and (i in [1,2,3,8,11,14,16,19,22,25] or (s.weather==5 and i not in [12,23])):mode="rain"
 			elif i in [1,2,3,4,5,6,8,9,10,11,15,16,17,19,22,25,27]:
 				var rest=12.0+(i%5)*.18
@@ -112,7 +113,7 @@ func attend(a,dt):
 			begin_detour(a,patrol_points[a.index][0])
 		else:
 			var dest=homes[a.index] if mode=="home" else rest_points[a.index]
-			a.activity={"home":"收工回家","rain":"赶往檐下避雨","lunch":"午间歇脚"}[mode]
+			a.activity={"home":"收工回家","rain":"赶往檐下避雨","snow":"去檐下避雪","lunch":"午间歇脚"}[mode]
 			if a.index==26:a.activity="送马回棚" if mode=="home" else "去水槽边避雨"
 			begin_detour(a,dest)
 	if mode=="":return false
@@ -128,6 +129,7 @@ func attend(a,dt):
 	if a.path.is_empty():
 		if mode=="home":a.visible=false
 		elif mode=="rain":a.activity="檐下避雨"
+		elif mode=="snow":a.activity="檐下避雪"
 		elif mode=="lunch":a.activity="吃午饭，等太阳偏西"
 		elif mode=="watch":
 			a.pause_walk+=dt
@@ -140,6 +142,7 @@ func attend(a,dt):
 func words(a):
 	match a.shift:
 		"watch":return NIGHT_LINES[a.index]
+		"snow":return "站过来些。雪刚落在手心就化了，瓦上倒是留得住。等雪小了，我再回去。"
 		"rain":return "再等一阵吧。石板湿得发亮，等这阵雨过去，我再回去接着干。"
 		"home":return "今天的活儿做完了。我得在家里人睡着前赶回去。"
 		"close":return "今天已经散场了。你随意看看，走时记得把门掩好。"

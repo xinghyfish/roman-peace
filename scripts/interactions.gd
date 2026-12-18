@@ -58,7 +58,7 @@ func animals():
 func received():
 	return g.life.consignments.get(g.sky.stamp(),0)
 func tick(dt):
-	cistern=clampf(cistern+dt*(g.sky.rain*.037-.00047*g.sky.daylight),0.,1.)
+	cistern=clampf(cistern+dt*(g.sky.runoff()*.037-.00047*g.sky.daylight),0.,1.)
 	for a in animals():a.tick(g,dt)
 	for o in things():
 		if o.act=="bake" and o.has("ready") and g.clock>=o.ready and not o.has("done"):
@@ -150,7 +150,10 @@ func activate(o):
 			g.sleep_home()
 			return
 		"basin":
-			msg=("雨滴在天井下溅开。" if g.sky.rain>.1 else "檐下的水正慢慢渗入蓄水井。")+"池中已有 %d%% 的水。"%roundi(cistern*100)
+			msg="雨滴在天井下溅开。" if g.sky.rain>.1 else "檐下的水正慢慢渗入蓄水井。"
+			if g.sky.weather==g.sky.SNOW:msg="雪片从天井落下来，一碰水面就消失了。"
+			elif g.sky.melt>0.:msg="檐下的融雪正滴落池中。"
+			msg+="池中已有 %d%% 的水。"%roundi(cistern*100)
 		"ledger":
 			var today=g.sky.stamp()
 			if sealed.has(today):

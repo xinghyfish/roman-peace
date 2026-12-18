@@ -14,7 +14,7 @@ const SOUND=Rect2(1462,23,109,64)
 const CLOSE=Rect2(1450,25,127,66)
 const TANK=Rect2(20,253,330,54)
 const FULL=Rect2(0,0,1600,960)
-const TITLE_SHORT={0:"斗兽场",3:"朱庇特神庙",4:"元老院",5:"提图斯门",7:"尤利亚大厅",8:"马塞卢斯剧场",10:"纪功柱",11:"图拉真浴场",15:"高架水渠",16:"皇宫",17:"维纳斯与罗马",19:"玛尔斯神庙",20:"乌尔皮亚大厅",21:"赫拉克勒斯神庙",22:"波图努斯神庙",23:"屋大维娅柱廊",24:"女祭司之家",26:"金字塔",29:"葡萄藤酒馆",36:"农神庙",37:"福斯蒂娜神庙",38:"档案馆",40:"方尖碑",41:"双子神庙",45:"我的家",75:"车马集市",76:"菜圃",78:"分水池",80:"大排水沟"}
+const TITLE_SHORT={0:"斗兽场",3:"朱庇特神庙",4:"元老院",5:"提图斯门",7:"尤利亚大厅",8:"马塞卢斯剧场",9:"图拉真市场",10:"纪功柱",11:"图拉真浴场",15:"高架水渠",16:"皇宫",17:"维纳斯与罗马",19:"玛尔斯神庙",20:"乌尔皮亚大厅",21:"赫拉克勒斯神庙",22:"波图努斯神庙",23:"屋大维娅柱廊",24:"女祭司之家",26:"金字塔",29:"葡萄藤酒馆",36:"农神庙",37:"福斯蒂娜神庙",38:"档案馆",40:"方尖碑",41:"双子神庙",45:"我的家",75:"车马集市",76:"菜圃",78:"分水池",80:"大排水沟"}
 var game
 var map_focus=0
 var map_hover=-1
@@ -169,6 +169,11 @@ func bubble(a):
 	var q=game.world_to_screen(a.position-Vector2(0,a.high+12))
 	if not Rect2(4,114,1592,822).has_point(q):return
 	if q.distance_to(game.world_to_screen(game.player.position-Vector2(0,28)))<56:return
+	if game.talk.pending.has(a.index):
+		shadow(a.spec[1],q.x,q.y,22,JADE,textfont,true)
+		diamond(q+Vector2(0,14),8,INK)
+		diamond(q+Vector2(0,14),6,JADE,false,2)
+		return
 	var focus=game.target.get("actor")==a or (game.world_to_screen(a.position-Vector2(0,26))).distance_to(pointer)<48
 	if focus:
 		var t=a.spec[1]
@@ -245,8 +250,51 @@ func paragraph(s,x,y,sz,w,spacing):
 			row=""
 		row+=ch
 	txt(row,x,y,sz)
+func draw_conversation(d):
+	var talk=game.talk
+	shade(Rect2(0,501,1600,180),Color("07111b00"),Color("07111bf4"))
+	shade(Rect2(0,681,1600,279),Color("07111bf4"),Color("060d16fd"))
+	var p=Vector2(129,782)
+	var tex=d.image
+	var sz=tex.get_size()*(157./maxf(tex.get_width(),tex.get_height()))
+	draw_arc(p,90,.75,5.57,80,FAINT,1.4,true)
+	draw_arc(p,95,2.36,4.09,50,GOLD,2,true)
+	for u in [-1,1]:diamond(p+Vector2(u*90,0),4,GOLD)
+	draw_texture_rect(tex,Rect2(p-sz*.5,sz),false)
+	shadow(d.title,248,691,32,PALE,title)
+	var x=267+title.get_string_size(d.title,HORIZONTAL_ALIGNMENT_LEFT,-1,32).x
+	shadow(d.role,x,690,20,CREAM)
+	rule(Vector2(252,709),632,FAINT)
+	diamond(Vector2(252,709),4,GOLD)
+	if d.said!="":txt("你　「"+d.said+"」",248,748,21,JADE)
+	paragraph(d.text,248,792 if d.said!="" else 760,25,635,37)
+	diamond(Vector2(253,913),4,JADE)
+	txt(d.status,268,920,19,DIM)
+	line(Vector2(913,668),Vector2(913,920),FAINT)
+	diamond(Vector2(944,663),5,GOLD)
+	shadow("你的回答",963,671,23,PALE,title)
+	shadow("↑ ↓  选择    回车  回应",1338,670,18,DIM)
+	for i in d.choices.size():
+		var row=d.choices[i]
+		var r=talk.rect(i)
+		var active=i==talk.focus
+		draw_rect(r,Color("d4ac5b35") if active else Color("90b5cb0e"))
+		if active:
+			draw_rect(Rect2(r.position,Vector2(3,r.size.y)),GOLD)
+			line(r.position,r.position+Vector2(r.size.x,0),FAINT,1.)
+		key(str(i+1),r.position.x+34,r.position.y+28,active)
+		txt(row[0],r.position.x+66,r.position.y+36,22,PALE if active else CREAM)
+		if row.size()==4:diamond(Vector2(r.end.x-23,r.position.y+28),6,JADE,false)
+		elif talk.heard.has([d.speaker.index,row[0]]):diamond(Vector2(r.end.x-23,r.position.y+28),3,DIM)
+	if talk.BYE.has_point(pointer):draw_rect(talk.BYE,Color("efc3782c"))
+	key("E",1411,916)
+	txt("告辞",1442,923,21,PALE)
+	if d.choices.back().size()==4:
+		diamond(Vector2(963,916),5,JADE,false)
+		txt("捎个口信",983,923,19,JADE)
 func draw_dialogue():
 	var d=game.dialogue
+	if d.has("choices"):draw_conversation(d);return
 	shade(Rect2(0,560,1600,223),Color("050c1500"),Color("080e16e8"))
 	shade(Rect2(0,783,1600,177),Color("080e16e8"),Color("090f18fc"))
 	var p=Vector2(247,814)
@@ -284,7 +332,7 @@ func effects():
 		for j in int(42*game.sky.daylight*(1.-game.sky.cloud)):
 			var p=Vector2(fposmod(1007.0*j+t*21+12*sin(t+j),1600.0),fposmod(j*677.55+t*13+sin(t+j*2)*19,960.0))
 			draw_circle(p,1.9+sin(j),Color(1,.99,.7,.32+sin(t*1.2+j)*.23))
-		for j in (3 if game.sky.daylight>.68 and game.sky.rain<.2 else 0):
+		for j in (3 if game.sky.daylight>.68 and game.sky.rain<.2 and game.sky.snow<.2 else 0):
 			var p=Vector2(fposmod(t*99+605.0,3100)-450+j*35,170+34*j+sin(t*0.8+j)*25)
 			var v=Vector2(11,5*sin(t*8+j))
 			draw_polyline([p-v,p,p+Vector2(v.x,-v.y)],Color("381d284e"),2.8,true)
@@ -458,6 +506,9 @@ func atlas():
 	txt("已到访   %d  /  %d"%[game.seen.size(),R.SITES.size()],982,63,21,PALE)
 	key("R",1232,54,game.water_view or WATER.has_point(pointer))
 	txt("水道",1260,62,21,JADE if game.water_view else CREAM)
+	if not game.talk.pending.is_empty():
+		diamond(Vector2(1348,54),7,JADE,false,2)
+		txt("口信",1365,62,19,JADE)
 	key("Esc",1470,54,CLOSE.has_point(pointer))
 	txt("关闭",1512,62,21)
 	for i in R.SITES.size():
@@ -487,6 +538,11 @@ func atlas():
 			diamond(p+Vector2(0,-43),4,PALE)
 		txt(name_short,p.x,p.y+22,18,INK if active else (PALE if d[4]>=0 else CREAM),textfont,true)
 		if game.seen.has(i):draw_circle(label.end,3.5,JADE)
+		if game.talk.at_site(d[0]):
+			var target=Vector2(label.end.x-3,label.position.y)
+			diamond(target,12,INK)
+			diamond(target,9,JADE,false,2.5)
+			diamond(target,3,CREAM)
 	var me=project_map(game.player.position)
 	for i in labels:
 		if labels[i].grow(6).has_point(me):
@@ -522,7 +578,9 @@ func _draw():
 				var p=game.world_to_screen(game.EXIT).clamp(Vector2(60,120),Vector2(1540,942))
 				for pair in [[INK,10],[GOLD,5]]:draw_polyline([p+Vector2(-18,-5),p+Vector2(0,8),p+Vector2(18,-5)],pair[0],pair[1],true)
 			marks()
-			for a in game.active_people():bubble(a)
+			for a in game.active_people():
+				if not game.social.busy(a):bubble(a)
+			game.social.draw(game,self)
 			helper()
 		else:draw_dialogue()
 		heading()

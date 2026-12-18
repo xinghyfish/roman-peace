@@ -58,6 +58,8 @@ var nav_label=""
 var nav_action=false
 var target={}
 var dialogue={}
+var social=preload("res://scripts/social.gd").new()
+var talk=preload("res://scripts/conversation.gd").new()
 var show_map=false
 var transition=false
 var fade=0.0
@@ -348,8 +350,8 @@ func interact():
 			var words=a.spec[6+a.visits%2]
 			if a.visits%3==2:words=life.context_line(a)
 			if a.shift!="":words=daily.words(a)
-			dialogue={"title":a.spec[1],"role":a.spec[2],"text":words,"image":a.portrait,"status":life.status(a)}
-			a.visits+=1
+			if social.busy(a):social.stop()
+			talk.begin(self,a,words)
 			sound("hello")
 		"look":
 			var d=R.SITES[target.site]
@@ -374,6 +376,7 @@ func change_room(next:int):
 	tween.tween_property(self,"fade",0.0,0.20)
 	tween.tween_callback(func():transition=false)
 func enter(next:int):
+	social.stop(.45)
 	stop_path()
 	if player.seated:activities.rise()
 	notice_time=0
@@ -421,6 +424,7 @@ func enter(next:int):
 func map_toggle():
 	if current>=0:return
 	show_map=not show_map
+	atmosphere.update_flurry()
 	if show_map:
 		stop_path()
 		help_time=0
@@ -438,7 +442,8 @@ func _unhandled_input(event):
 		if k==KEY_V:toggle_mute()
 		if panel.change(k):return
 		if not dialogue.is_empty():
-			if k in [KEY_E,KEY_SPACE,KEY_ENTER,KEY_ESCAPE]:interact()
+			if dialogue.has("choices"):talk.key(self,k)
+			elif k in [KEY_E,KEY_SPACE,KEY_ENTER,KEY_ESCAPE]:interact()
 			return
 		if player.seated and k in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_SPACE]:
 			activities.rise()
@@ -472,6 +477,7 @@ func _unhandled_input(event):
 			elif event.button_index==MOUSE_BUTTON_LEFT:panel.click(event.position)
 			elif event.button_index==MOUSE_BUTTON_RIGHT:panel.toggle()
 		return
+	if event is InputEventMouseMotion and dialogue.has("choices"):talk.hover(dialogue,event.position)
 	if event is InputEventMouseMotion and show_map:
 		hud.map_hover=hud.site_at(event.position)
 		if hud.map_hover>=0:hud.map_focus=hud.map_hover
@@ -487,6 +493,7 @@ func toggle_water():
 	help_time=0
 	sound("map",-10)
 func click(p:Vector2):
+	if dialogue.has("choices"):talk.click(self,p);return
 	if not dialogue.is_empty():interact();return
 	if panel.click(p):return
 	if current<0 and hud.WATER.has_point(p):toggle_water();return
@@ -515,8 +522,9 @@ func click(p:Vector2):
 			return
 	if hud.action_box.has_point(p) and not target.is_empty():interact();return
 	if player.seated:activities.rise()
+	var listener=social.speaker() if not social.pair.is_empty() and social.bubble_rect.has_point(p) else null
 	for a in active_people():
-		if (a.position-Vector2(0,25)).distance_to(w)<35:
+		if a==listener or (listener==null and (a.position-Vector2(0,25)).distance_to(w)<35):
 			if player.position.distance_to(a.position)<66:
 				target={"kind":"talk","actor":a,"label":"交谈 · "+a.spec[1]}
 				interact()
@@ -547,9 +555,10 @@ func _process(dt):
 	clock+=dt
 	sky.tick(dt,panel.open)
 	daily.update()
-	water.rain=sky.rain
+	water.rain=sky.runoff()
 	notice_time=maxf(0,notice_time-dt)
 	water.tick(dt)
+	social.tick(self,dt)
 	life.tick(dt)
 	activities.tick(dt)
 	effects.tick(clock)

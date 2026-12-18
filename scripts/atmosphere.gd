@@ -4,7 +4,9 @@ const WEATHER_FLOOR=preload("res://scripts/weather_floor.gd")
 var g
 var s
 var grade=ShaderMaterial.new()
+var flurry=MultiMeshInstance2D.new()
 var floor_fx=WEATHER_FLOOR.new()
+var snowfield=preload("res://scripts/snowfield.gd").new()
 var light_data=PackedVector4Array()
 var lit=0
 var storm_clock=4.
@@ -18,6 +20,8 @@ var wind_step=0.
 func setup(game):
 	g=game
 	s=g.sky
+	snowfield.setup(g)
+	build_flurry()
 	g.streets.add_child(floor_fx)
 	floor_fx.g=g
 	g.get_node("Overlay").add_child(self)
@@ -45,6 +49,8 @@ func light(p,r,energy):
 	light_data[lit]=Vector4(q.x,q.y,r,energy*flicker)
 	lit+=1
 func update(dt):
+	snowfield.update(g)
+	update_flurry()
 	var outside=g.current<0
 	var t=g.clock
 	var dark=clampf(1.-s.daylight+.46*s.dusk+.23*s.cloud,.0,1.)
@@ -63,7 +69,7 @@ func update(dt):
 		thunder_delay-=dt
 		if thunder_delay<=0.:g.sound("thunder",-8 if outside else -16)
 	var origin=g.cam.position*g.cam.zoom
-	for pair in [["sunlight",s.daylight],["twilight",s.dusk],["cloud",s.cloud],["rain",s.rain],["mist",s.mist],["bearing",s.sun_x],["hours",s.minutes/60.],["seconds",t],["flash",burst],["interior",0. if outside else 1.],["origin",origin]]:
+	for pair in [["sunlight",s.daylight],["twilight",s.dusk],["cloud",s.cloud],["rain",s.rain],["snow",s.snow],["mist",s.mist],["bearing",s.sun_x],["hours",s.minutes/60.],["seconds",t],["flash",burst],["interior",0. if outside else 1.],["origin",origin]]:
 		grade.set_shader_parameter(pair[0],pair[1])
 	lit=0
 	if outside:
@@ -95,8 +101,29 @@ func update(dt):
 	grade.set_shader_parameter("lamp_count",lit)
 	grade.set_shader_parameter("lamps",light_data)
 	var shelter=1. if outside else .31
-	for mix in [[rain_audio,s.rain*.85*shelter],[crickets,.68*dark*(1.-s.rain)*shelter],[g.air,(.12+.38*s.daylight)*(1.-s.rain*.89)*(1. if outside else .15)]]:
+	for mix in [[rain_audio,s.rain*.85*shelter],[crickets,.68*dark*(1.-s.rain)*(1.-s.snow)*shelter],[g.air,(.12+.38*s.daylight)*(1.-s.rain*.89)*(1.-s.snow*.76)*(1. if outside else .15)]]:
 		mix[0].volume_db=linear_to_db(maxf(.0001,lerpf(db_to_linear(mix[0].volume_db),mix[1],1.-exp(-dt*3.))))
+func build_flurry():
+	var mesh=MultiMesh.new()
+	mesh.transform_format=MultiMesh.TRANSFORM_2D
+	mesh.mesh=QuadMesh.new()
+	mesh.instance_count=670
+	for i in mesh.instance_count:mesh.set_instance_transform_2d(i,Transform2D.IDENTITY)
+	flurry.multimesh=mesh
+	flurry.material=ShaderMaterial.new()
+	flurry.material.shader=preload("res://scripts/flurry.gdshader")
+	flurry.position=Vector2(800,480)
+	flurry.show_behind_parent=true
+	g.hud.add_child(flurry)
+func update_flurry():
+	var inside=g.room_id()==g.R.HOUSE
+	flurry.visible=s.snow>.015 and (g.current<0 or inside) and not g.show_map
+	if not flurry.visible:return
+	flurry.multimesh.visible_instance_count=64 if inside else 670
+	flurry.material.set_shader_parameter("seconds",g.clock)
+	flurry.material.set_shader_parameter("amount",s.snow)
+	flurry.material.set_shader_parameter("atrium",inside)
+	flurry.material.set_shader_parameter("origin",g.world_to_screen(Vector2(720,337)) if inside else g.cam.position*g.cam.zoom)
 func precipitation(hud):
 	if s.rain<.015:return
 	var t=g.clock

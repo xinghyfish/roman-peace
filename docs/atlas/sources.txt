@@ -46,3 +46,4 @@
 46|奥斯蒂亚考古公园|海神浴场的镶嵌画|海马、海豚与海神的队列|https://ostiaantica.cultura.gov.it/en/educational-panels-and-maps/larea-a-servizio-del-fiume/terme-di-nettuno-i-mosaici/
 47|大都会艺术博物馆|以色列洛德出土的罗马镶嵌画|枝蔓、禽鸟与门槛的构图比较|https://www.metmuseum.org/es/perspectives/the-roman-mosaic-from-lod-israel
 48|世界气象组织|世界天气信息服务 · 罗马|1971—2000 年月均温、雨量与雨日数|https://worldweather.wmo.int/en/city.html?cityId=201
+49|欧洲航天局|雪中的意大利|2018 年罗马降雪，距上次已有六年|https://www.esa.int/ESA_Multimedia/Images/2018/02/Snowbound_Italy

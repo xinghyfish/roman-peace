@@ -15,7 +15,7 @@
 
 ## 一轮游戏更新
 
-1. 在项目根目录运行 `python3 docs/atlas/build.py --capture`。程序启动 Godot，读取实际场景、建筑用图、居民、物件、作息、气候和供水，并在隐藏界面后拍摄室内与街景。核对 `game.json` 和 `plates` 的变化。这里使用游戏固定的取景条件，不会更改玩家的进度。
+1. 在项目根目录运行 `python3 docs/atlas/build.py --capture`。程序启动 Godot，读取实际场景、建筑用图、居民、物件、作息、气候和供水，在隐藏界面后拍摄室内与街景，再打开界面记录一段街谈、玩家发言和逐渐加深的积雪。核对 `game.json` 和 `plates` 的变化。这里使用游戏固定的取景条件，不会更改玩家的进度。
 2. 更新受影响的条目、文献和版本札记。新建筑使用 `scripts/rome.gd` 中每行的美术编号，室内用房间编号。读者看到的连续编号按书中顺序生成。每一组主体图版按三条设计，新增条目时可重新分组并检查城图。资料号用于引用，增补时保留已有编号。
 3. 运行 `python3 docs/atlas/build.py`。桌面版、窄屏版与 PDF 共用正文。出版脚本检查图像、目录、文献、布局边界、搜索、城图跳转、实景切换和音频。检查通过后才替换成品。若已提前写好文字，可合并前两次运行，直接用 `python3 docs/atlas/build.py --refresh`。
 4. 运行 `python3 docs/atlas/build.py --check`，检查版号、地标和室内覆盖，以及游戏输入、图版、正文和成品的摘要。用 PDF 阅读器或 `pdftoppm` 检视变化页的中文字形、裁切和页脚。校验无法代替史料复核或肉眼检查。
@@ -29,7 +29,7 @@
 | [rooms.txt](rooms.txt) | 房间编号、标题、布置与可亲手体验的细节 |
 | [sources.txt](sources.txt) | 资料号、机构或作者、题名、核对内容、来源网址 |
 | [editions.json](editions.json) | 历版变更。最近五版排入书中，最后一项与游戏导出版本相符 |
-| [snapshot.gd](snapshot.gd) | 从实际游戏场景读取资料并拍摄插图 |
+| [snapshot.gd](snapshot.gd) | 从实际游戏场景读取居民选项、口信数量与积雪参数，拍摄建筑及街谈、雪景插图 |
 | [game.json](game.json)、[plates](plates) | 自动提取的地点、人物、动线、数值和实机截图 |
 | [book.py](book.py) | 专题正文、城图、名册、图版编排与文献索引 |
 | [reader.html](reader.html)、[reader.js](reader.js)、[book.css](book.css) | 阅读器、检索、原声、响应式排版与印刷样式 |

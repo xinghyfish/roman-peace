@@ -30,6 +30,7 @@ var plan=[]
 var task=0
 var work_left=0.0
 var working=false
+var conversing=false
 var activity=""
 var prop=""
 var cargo=""
@@ -90,7 +91,7 @@ func wagon():
 
 func work_props(bob):
 	var beat=sin(clock*5.2+index)
-	var item=prop if working and prop!="" else cargo
+	var item=prop if working and not conversing and prop!="" else cargo
 	var h=Vector2(9,-17+bob)
 	draw_set_transform(Vector2.ZERO,0,Vector2(-1 if face==3 else 1,1))
 	match item:
@@ -124,7 +125,7 @@ func sit(which:int):
 
 func _draw():
 	var bob=.65*sin(clock*2.6+index*5) if motion<=.02 else -abs(sin(step_phase*PI*.5))*2.1
-	if working and prop in ["pick","dig","knead","shape","repair"]:bob+=1.5+1.4*sin(clock*3.6+index)
+	if working and not conversing and prop in ["pick","dig","knead","shape","repair"]:bob+=1.5+1.4*sin(clock*3.6+index)
 	draw_set_transform(Vector2(1,-2),0,Vector2(.58*high,.15*high))
 	draw_circle(Vector2(.09,0),.58,Color("361d3b46"))
 	draw_circle(Vector2.ZERO,.395,Color("2e1b403f"))

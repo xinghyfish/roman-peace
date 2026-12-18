@@ -5,6 +5,7 @@ uniform float sunlight=1.;
 uniform float twilight=0.;
 uniform float cloud=0.;
 uniform float rain=0.;
+uniform float snow=0.;
 uniform float mist=0.;
 uniform float bearing=0.;
 uniform float hours=12.;
@@ -29,6 +30,7 @@ void fragment(){
 	night=mix(night,paint*vec3(.56,.48,.49)+vec3(.075,.051,.059),interior);
 	vec3 day=paint*vec3(1.,.997,.982);
 	day=mix(day,mix(paint,vec3(luma),.26)*vec3(.64,.755,.86)+vec3(.016,.04,.078),grey);
+	day=mix(day,paint*vec3(.79,.88,.97)+vec3(.075,.079,.08),outside*snow*.78);
 	vec3 scene=mix(night,day,sun);
 	float side=clamp(.5+bearing*(.5-UV.x),0.,1.);
 	vec3 amber=paint*vec3(1.10,.705,.485)+vec3(.077,.025,.05);

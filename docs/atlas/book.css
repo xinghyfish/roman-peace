@@ -155,6 +155,8 @@ aside div{text-align:justify}
 .climate span{width:61%;background:#38736d;margin:4px 0}
 .climate em{color:var(--red)}
 .climate i{font:14px var(--sans);color:var(--dim)}
+.messages .ribbon img{height:273px;object-position:center bottom}
+.snow .ribbon img{height:278px;object-position:center 53%}
 .skylist{font-size:15px;text-align:center;background:#e4eadd;padding:7px}
 .weather .parts p{font-size:16.2px}
 .sounds .ribbon img{height:294px;object-position:center 57%}
